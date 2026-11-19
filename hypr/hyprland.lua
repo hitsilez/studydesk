@@ -379,3 +379,8 @@ end)
 
 -- studydesk: app launcher on SUPER + Space (press again to close)
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("pkill wofi || wofi --show drun"))
+
+-- studydesk: apply the active theme (wallpaper and colours) at login
+hl.on("hyprland.start", function()
+  hl.exec_cmd("sleep 1 && $HOME/studydesk/bin/theme")
+end)

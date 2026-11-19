@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
-[ -f "$HOME/studydesk/themes/$1/colors.css" ] || { echo "Unknown theme: $1 (try: black light aura entertainment)"; exit 1; }
-ln -sf "$HOME/studydesk/themes/$1/colors.css" "$HOME/studydesk/waybar/colors.css"
+cur="$(basename "$(dirname "$(readlink -f "$HOME/studydesk/waybar/colors.css")")")"
+name="${1:-$cur}"
+[ -f "$HOME/studydesk/themes/$name/colors.css" ] || { echo "Unknown theme: $name (try: black light aura entertainment)"; exit 1; }
+ln -sf "$HOME/studydesk/themes/$name/colors.css" "$HOME/studydesk/waybar/colors.css"
 pkill -SIGUSR2 waybar
+pkill -x swaybg
+setsid -f swaybg -i "$HOME/studydesk/wallpapers/$name/default.png" -m fill >/dev/null 2>&1
