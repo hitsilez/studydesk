@@ -376,3 +376,6 @@ hl.window_rule({
 hl.on("hyprland.start", function()
   hl.exec_cmd("waybar -c $HOME/studydesk/waybar/config.jsonc -s $HOME/studydesk/waybar/style.css")
 end)
+
+-- studydesk: app launcher on SUPER + Space (press again to close)
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("pkill wofi || wofi --show drun"))
