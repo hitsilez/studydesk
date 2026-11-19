@@ -1,0 +1,8 @@
+/* studydesk theme: Light */
+@define-color bg      #f6f8fb;
+@define-color surface #e3e8f0;
+@define-color fg      #1b2330;
+@define-color muted   #7a8699;
+@define-color accent  #2563eb;
+@define-color warn    #b7791f;
+@define-color alert   #d63a4a;
