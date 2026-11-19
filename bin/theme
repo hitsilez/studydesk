@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+[ -f "$HOME/studydesk/themes/$1/colors.css" ] || { echo "Unknown theme: $1 (try: black light aura entertainment)"; exit 1; }
+ln -sf "$HOME/studydesk/themes/$1/colors.css" "$HOME/studydesk/waybar/colors.css"
+pkill -SIGUSR2 waybar
