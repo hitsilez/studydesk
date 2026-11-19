@@ -1,0 +1,59 @@
+/* Colours come from colors.css, which is supplied by the active theme */
+@import "colors.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: @bg;
+    color: @fg;
+}
+
+/* Workspaces (left) */
+#workspaces button {
+    padding: 0 10px;
+    margin: 4px 2px;
+    color: @muted;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    border-radius: 8px;
+}
+
+#workspaces button:hover {
+    color: @fg;
+    background-color: @surface;
+}
+
+#workspaces button.active {
+    color: @accent;
+    background-color: @surface;
+}
+
+/* Clock (centre) and the right-hand items */
+#clock,
+#network,
+#battery {
+    padding: 0 10px;
+}
+
+#network.disconnected {
+    color: @muted;
+}
+
+#battery.charging {
+    color: @accent;
+}
+
+#battery.warning {
+    color: @warn;
+}
+
+#battery.critical {
+    color: @alert;
+}

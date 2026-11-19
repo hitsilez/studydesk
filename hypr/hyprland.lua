@@ -371,3 +371,8 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- studydesk: start the bar at login
+hl.on("hyprland.start", function()
+  hl.exec_cmd("waybar -c $HOME/studydesk/waybar/config.jsonc -s $HOME/studydesk/waybar/style.css")
+end)
