@@ -4,3 +4,6 @@ ThemeList 1.0 ThemeList.qml
 ThemesPage 1.0 ThemesPage.qml
 WallpapersPage 1.0 WallpapersPage.qml
 BlueprintGrid 1.0 BlueprintGrid.qml
+Bar 1.0 Bar.qml
+BatteryBox 1.0 BatteryBox.qml
+WifiBox 1.0 WifiBox.qml

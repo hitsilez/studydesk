@@ -379,7 +379,7 @@ hl.window_rule({
 
 -- studydesk: start the bar at login
 hl.on("hyprland.start", function()
-  hl.exec_cmd("waybar -c $HOME/studydesk/waybar/config.jsonc -s $HOME/studydesk/waybar/style.css")
+--   hl.exec_cmd("waybar -c $HOME/studydesk/waybar/config.jsonc -s $HOME/studydesk/waybar/style.css")
 end)
 
 -- studydesk: app launcher on SUPER + Space (press again to close)

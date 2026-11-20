@@ -1,0 +1,91 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+
+PanelWindow {
+    id: bar
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+    implicitHeight: 42
+    color: "transparent"
+    WlrLayershell.namespace: "studydesk-bar"
+
+    readonly property var wsIds: {
+        const a = [1, 2]
+        for (const w of Hyprland.workspaces.values)
+            if (w.id > 2 && a.indexOf(w.id) < 0) a.push(w.id)
+        a.sort((x, y) => x - y)
+        return a
+    }
+    readonly property int activeId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    Row {
+        x: 14
+        y: 8
+        spacing: 6
+
+        Repeater {
+            model: bar.wsIds
+            delegate: Rectangle {
+                required property int modelData
+                readonly property bool active: modelData === bar.activeId
+                width: 26
+                height: 26
+                color: active ? Colors.accent : Colors.bg
+                border.color: active ? Colors.accent : Qt.alpha(Colors.fg, 0.55)
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.modelData
+                    color: parent.active ? Colors.bg : Colors.fg
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 13
+                    font.bold: parent.active
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: clockBox
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 8
+        width: 96
+        height: 26
+        color: Colors.bg
+        border.color: Colors.accent
+        border.width: 1
+
+        Rectangle { x: -6; y: 12; width: 6; height: 1; color: Colors.accent }
+        Rectangle { x: clockBox.width; y: 12; width: 6; height: 1; color: Colors.accent }
+
+        Text {
+            anchors.centerIn: parent
+            text: Qt.formatDateTime(clock.date, "HH:mm")
+            color: Colors.accent
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 14
+            font.bold: true
+        }
+    }
+    BatteryBox {
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        y: 8
+    }
+    WifiBox {
+        anchors.right: parent.right
+        anchors.rightMargin: 146
+        y: 8
+    }
+}

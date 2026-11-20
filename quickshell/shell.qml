@@ -8,6 +8,7 @@ ShellRoot {
     id: root
     property bool open: false
     property string page: "themes"
+    Bar {}
 
     IpcHandler {
         target: "settings"
