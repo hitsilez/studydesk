@@ -68,6 +68,12 @@ ShellRoot {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
+                        WallpapersPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "wallpapers"
+                        }
+
                         ThemesPage {
                             anchors.fill: parent
                             anchors.margins: 24
@@ -76,7 +82,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes"
+                            visible: root.page !== "themes" && root.page !== "wallpapers"
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14

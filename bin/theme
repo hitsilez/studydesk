@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-cur="$(basename "$(dirname "$(readlink -f "$HOME/studydesk/waybar/colors.css")")")"
+S="$HOME/studydesk"
+mkdir -p "$S/state"
+cur="$(cat "$S/state/theme" 2>/dev/null)"
+[ -n "$cur" ] || cur="$(basename "$(dirname "$(readlink -f "$S/waybar/colors.css")")")"
 name="${1:-$cur}"
-[ -f "$HOME/studydesk/themes/$name/colors.css" ] || { echo "Unknown theme: $name (try: black light aura entertainment)"; exit 1; }
-ln -sf "$HOME/studydesk/themes/$name/colors.css" "$HOME/studydesk/waybar/colors.css"
+[ -f "$S/themes/$name/colors.css" ] || { echo "Unknown theme: $name (try: black light aura entertainment)"; exit 1; }
+echo "$name" > "$S/state/theme"
+ln -sf "$S/themes/$name/colors.css" "$S/waybar/colors.css"
+wall="$(cat "$S/state/wall-$name" 2>/dev/null)"
+[ -f "$wall" ] || wall="$S/wallpapers/$name/default.png"
 pkill -SIGUSR2 waybar
 pkill -x swaybg
-setsid -f swaybg -i "$HOME/studydesk/wallpapers/$name/default.png" -m fill >/dev/null 2>&1
+setsid -f swaybg -i "$wall" -m fill >/dev/null 2>&1

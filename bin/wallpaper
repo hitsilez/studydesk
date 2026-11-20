@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+S="$HOME/studydesk"
+t="$(cat "$S/state/theme" 2>/dev/null)"
+[ -n "$t" ] || { echo "No active theme yet. Run: theme aura"; exit 1; }
+[ -f "$1" ] || { echo "No such file: $1"; exit 1; }
+echo "$1" > "$S/state/wall-$t"
+pkill -x swaybg
+setsid -f swaybg -i "$1" -m fill >/dev/null 2>&1
