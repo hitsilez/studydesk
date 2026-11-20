@@ -42,10 +42,14 @@ ShellRoot {
         Rectangle {
             anchors.fill: parent
             color: Colors.bg
-            radius: 14
+            radius: 2
             border.color: Colors.surface
             border.width: 1
             clip: true
+            BlueprintGrid {
+                anchors.fill: parent
+                lineColor: Colors.fg
+            }
 
             FocusScope {
                 id: scope

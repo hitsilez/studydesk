@@ -1,4 +1,3 @@
-/* Colours come from colors.css, which is supplied by the active theme */
 @import "colors.css";
 
 * {
@@ -10,36 +9,48 @@
 }
 
 window#waybar {
-    background-color: @bg;
+    background: transparent;
     color: @fg;
 }
 
-/* Workspaces (left) */
+#workspaces,
+#clock,
+#network,
+#battery {
+    background-color: @surface;
+    border: 1px solid alpha(@fg, 0.08);
+    border-radius: 14px;
+    padding: 0 14px;
+}
+
+#workspaces {
+    padding: 0 4px;
+}
+
 #workspaces button {
-    padding: 0 10px;
+    padding: 0 12px;
     margin: 4px 2px;
     color: @muted;
     background: transparent;
     box-shadow: none;
     text-shadow: none;
-    border-radius: 8px;
+    border-radius: 10px;
 }
 
 #workspaces button:hover {
     color: @fg;
-    background-color: @surface;
+    background-color: alpha(@fg, 0.08);
 }
 
 #workspaces button.active {
-    color: @accent;
-    background-color: @surface;
+    color: @bg;
+    background-color: @accent;
+    font-weight: bold;
 }
 
-/* Clock (centre) and the right-hand items */
-#clock,
-#network,
-#battery {
-    padding: 0 10px;
+#clock {
+    color: @accent;
+    font-weight: bold;
 }
 
 #network.disconnected {

@@ -1,8 +1,11 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 32,
-    "spacing": 10,
+    "height": 34,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 8,
 
     "modules-left": ["hyprland/workspaces"],
     "modules-center": ["clock"],
@@ -10,7 +13,7 @@
 
     "hyprland/workspaces": {
         "format": "{id}",
-        "persistent-workspaces": { "*": 5 }
+        "persistent-workspaces": { "*": 2 }
     },
 
     "clock": {
@@ -28,10 +31,11 @@
     },
 
     "battery": {
-        "states": { "warning": 25, "critical": 12 },
+        "states": { "good": 80, "warning": 25, "critical": 12 },
         "format": "{icon}  {capacity}%",
         "format-charging": "\uf0e7  {capacity}%",
         "format-plugged": "\uf1e6  {capacity}%",
+        "format-full": "\uf240  {capacity}%",
         "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
     }
 }

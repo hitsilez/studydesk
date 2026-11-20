@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# sheet <theme>: draws a blueprint drawing sheet as that theme's wallpaper
+S="$HOME/studydesk"
+t="${1:?usage: sheet <theme>}"
+css="$S/themes/$t/colors.css"
+[ -f "$css" ] || { echo "Unknown theme: $t"; exit 1; }
+c() { grep -oP "@define-color $1\s+\K#[0-9a-fA-F]{6}" "$css"; }
+mix() {
+  local a=${1#\#} b=${2#\#} p=$3 i x y out="#"
+  for i in 0 2 4; do
+    x=$((16#${a:$i:2})); y=$((16#${b:$i:2}))
+    out+=$(printf '%02x' $(( (x*(100-p) + y*p) / 100 )))
+  done
+  echo "$out"
+}
+bg=$(c bg); fg=$(c fg); muted=$(c muted); accent=$(c accent)
+FONT=/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf
+W=1366; H=768; STEP=24
+cm=$(mix "$bg" "$fg" 6); cM=$(mix "$bg" "$fg" 13); cl=$(mix "$bg" "$fg" 55)
+
+minor=""; major=""; i=0
+for ((x=0; x<=W; x+=STEP)); do
+  if (( i % 5 == 0 )); then major+="line $x,0 $x,$H "; else minor+="line $x,0 $x,$H "; fi
+  i=$((i+1))
+done
+j=0
+for ((y=0; y<=H; y+=STEP)); do
+  if (( j % 5 == 0 )); then major+="line 0,$y $W,$y "; else minor+="line 0,$y $W,$y "; fi
+  j=$((j+1))
+done
+
+L=14; R=$((W-14)); T=50; B=$((H-14)); MX=$((W/2)); MY=$(((T+B)/2))
+frame="rectangle $L,$T $R,$B line $MX,$T $MX,$((T+6)) line $MX,$B $MX,$((B-6)) line $L,$MY $((L+6)),$MY line $R,$MY $((R-6)),$MY"
+TX=$((R-250)); TY=$((B-64))
+tb="rectangle $TX,$TY $R,$B line $((TX+130)),$TY $((TX+130)),$B line $TX,$((TY+32)) $R,$((TY+32))"
+
+labels=""
+for n in 1 2 3 4 5 6; do
+  x=$((L + (W-28)*(2*n-1)/12 - 3)); labels+="text $x,44 '$n' "
+done
+k=0
+for ch in A B C D; do
+  k=$((k+1)); y=$((T + (B-T)*(2*k-1)/8 + 4)); labels+="text 4,$y '$ch' "
+done
+
+name="${t^^}"; day="$(date +'%d %b %Y')"; day="${day^^}"
+out="$S/wallpapers/$t/sheet.png"
+
+magick -size ${W}x${H} xc:"$bg" -fill none \
+  -stroke "$cm" -strokewidth 1 -draw "$minor" \
+  -stroke "$cM" -draw "$major" \
+  -stroke "$cl" -draw "$frame $tb" \
+  -stroke none -font "$FONT" -fill "$muted" -pointsize 11 -draw "$labels" \
+  -fill "$accent" -pointsize 15 -draw "text $((TX+10)),$((TY+22)) '$name / REV 01'" \
+  -fill "$muted" -pointsize 11 -draw "text $((TX+10)),$((B-10)) 'STUDYDESK'" \
+  -fill "$fg" -pointsize 11 -draw "text $((TX+140)),$((TY+22)) 'SHEET 1 OF 1'" \
+  -draw "text $((TX+140)),$((B-10)) '$day'" \
+  "$out" && echo "Drew $out"
