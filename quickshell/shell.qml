@@ -7,40 +7,14 @@ import Quickshell.Wayland
 ShellRoot {
     id: root
     property bool open: false
+    property string page: "themes"
 
     IpcHandler {
         target: "settings"
         function toggle() { root.open = !root.open }
     }
 
-    property color bg: "#0f0f11"
-    property color surface: "#1d1d21"
-    property color fg: "#e8e8ea"
-    property color muted: "#6e6e76"
-    property color accent: "#f2f2f4"
-
-    function applyColors(css) {
-        const map = {}
-        for (const line of css.split("\n")) {
-            const m = line.match(/@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6});/)
-            if (m) map[m[1]] = m[2]
-        }
-        if (map.bg) root.bg = map.bg
-        if (map.surface) root.surface = map.surface
-        if (map.fg) root.fg = map.fg
-        if (map.muted) root.muted = map.muted
-        if (map.accent) root.accent = map.accent
-    }
-
-    FileView {
-        id: colorFile
-        path: Quickshell.env("HOME") + "/studydesk/waybar/colors.css"
-        watchChanges: true
-        onLoaded: root.applyColors(text())
-        onFileChanged: reload()
-    }
-
-    onOpenChanged: { if (open) colorFile.reload() }
+    onOpenChanged: { if (open) Colors.reload() }
 
     PanelWindow {
         id: win
@@ -48,8 +22,8 @@ ShellRoot {
         color: "transparent"
         focusable: true
         exclusiveZone: 0
-        implicitWidth: 420
-        implicitHeight: 300
+        implicitWidth: 720
+        implicitHeight: 460
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -67,10 +41,11 @@ ShellRoot {
 
         Rectangle {
             anchors.fill: parent
-            color: root.bg
-            radius: 12
-            border.color: root.surface
+            color: Colors.bg
+            radius: 14
+            border.color: Colors.surface
             border.width: 1
+            clip: true
 
             FocusScope {
                 id: scope
@@ -78,33 +53,35 @@ ShellRoot {
                 focus: true
                 Keys.onEscapePressed: root.open = false
 
-                ColumnLayout {
+                RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 14
+                    spacing: 0
 
-                    Text {
-                        text: "Settings"
-                        color: root.fg
-                        font.pixelSize: 18
-                        font.bold: true
+                    Sidebar {
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 200
+                        current: root.page
+                        onPicked: key => root.page = key
                     }
 
-                    Text {
-                        text: "Theme"
-                        color: root.muted
-                        font.pixelSize: 12
-                    }
-
-                    ThemeList {
+                    Item {
                         Layout.fillWidth: true
-                        fg: root.fg
-                        surface: root.surface
-                        muted: root.muted
-                        accent: root.accent
-                    }
+                        Layout.fillHeight: true
 
-                    Item { Layout.fillHeight: true }
+                        ThemesPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "themes"
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: root.page !== "themes"
+                            text: "Coming soon"
+                            color: Colors.muted
+                            font.pixelSize: 14
+                        }
+                    }
                 }
             }
         }

@@ -1,0 +1,4 @@
+singleton Colors 1.0 Colors.qml
+Sidebar 1.0 Sidebar.qml
+ThemeList 1.0 ThemeList.qml
+ThemesPage 1.0 ThemesPage.qml
