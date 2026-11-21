@@ -40,7 +40,7 @@ PanelWindow {
                 readonly property bool active: modelData === bar.activeId
                 width: 26
                 height: 26
-                color: active ? Colors.accent : Colors.bg
+                color: active ? Colors.accent : Colors.glass
                 border.color: active ? Colors.accent : Qt.alpha(Colors.fg, 0.55)
                 border.width: 1
 
@@ -62,7 +62,7 @@ PanelWindow {
         y: 8
         width: 96
         height: 26
-        color: Colors.bg
+        color: Colors.glass
         border.color: Colors.accent
         border.width: 1
 

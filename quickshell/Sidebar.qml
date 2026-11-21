@@ -6,35 +6,46 @@ Rectangle {
     property string current: "themes"
     signal picked(string key)
 
-    color: Colors.sidebar
+    color: "transparent"
     implicitWidth: 200
 
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "time", "apps"]
     readonly property var groups: [
-        { title: "Connections", items: [
-            { key: "wifi", label: "Wi-Fi", icon: "\uf1eb" },
-            { key: "bluetooth", label: "Bluetooth", icon: "\uf293" },
-            { key: "phone", label: "Phone mirroring", icon: "\uf10b" } ] },
-        { title: "Customization", items: [
-            { key: "themes", label: "Themes", icon: "\uf1fc" },
-            { key: "wallpapers", label: "Wallpapers", icon: "\uf03e" },
-            { key: "palettes", label: "Colour palettes", icon: "\uf043" } ] },
-        { title: "System", items: [
-            { key: "time", label: "Time and date", icon: "\uf017" },
-            { key: "apps", label: "Default apps", icon: "\uf009" } ] }
+        { title: "CONNECTIONS", items: [
+            { key: "wifi", label: "Wi-Fi" },
+            { key: "bluetooth", label: "Bluetooth" },
+            { key: "phone", label: "Phone mirroring" } ] },
+        { title: "CUSTOMIZATION", items: [
+            { key: "themes", label: "Themes" },
+            { key: "wallpapers", label: "Wallpapers" },
+            { key: "palettes", label: "Colour palettes" } ] },
+        { title: "SYSTEM", items: [
+            { key: "time", label: "Time and date" },
+            { key: "apps", label: "Default apps" } ] }
     ]
+
+    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Colors.fg, 0.35) }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 14
+        anchors.rightMargin: 16
         spacing: 2
 
         Text {
-            text: "Settings"
-            color: Colors.fg
-            font.pixelSize: 18
+            text: "SETTINGS"
+            color: Colors.accent
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 13
             font.bold: true
-            Layout.bottomMargin: 10
-            Layout.leftMargin: 8
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 14
+            Rectangle { y: 6; width: parent.width; height: 1; color: Qt.alpha(Colors.accent, 0.6) }
+            Rectangle { y: 2; width: 1; height: 9; color: Qt.alpha(Colors.accent, 0.6) }
+            Rectangle { x: parent.width - 1; y: 2; width: 1; height: 9; color: Qt.alpha(Colors.accent, 0.6) }
         }
 
         Repeater {
@@ -47,47 +58,66 @@ Rectangle {
                 Text {
                     text: modelData.title
                     color: Colors.muted
-                    font.pixelSize: 11
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 9
                     Layout.topMargin: 10
-                    Layout.leftMargin: 8
+                    Layout.bottomMargin: 2
                 }
 
                 Repeater {
                     model: modelData.items
                     delegate: Rectangle {
+                        id: row
                         required property var modelData
+                        readonly property bool sel: bar.current === modelData.key
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 34
-                        radius: 8
-                        color: bar.current === modelData.key ? Colors.surface
-                            : (hover.containsMouse ? Qt.alpha(Colors.surface, 0.5) : "transparent")
+                        Layout.preferredHeight: 28
+                        color: "transparent"
+                        border.color: sel ? Colors.accent : "transparent"
+                        border.width: 1
 
-                        Row {
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.leftMargin: 10
-                            spacing: 12
-
-                            Text {
-                                width: 18
-                                text: modelData.icon
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 15
-                                horizontalAlignment: Text.AlignHCenter
-                                color: bar.current === modelData.key ? Colors.accent : Colors.fg
-                            }
-                            Text {
-                                text: modelData.label
-                                font.pixelSize: 13
-                                color: bar.current === modelData.key ? Colors.accent : Colors.fg
+                        Canvas {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            visible: row.sel
+                            onVisibleChanged: requestPaint()
+                            onWidthChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d")
+                                ctx.reset()
+                                const c = Colors.accent
+                                ctx.strokeStyle = Qt.rgba(c.r, c.g, c.b, 0.25)
+                                ctx.lineWidth = 1
+                                ctx.beginPath()
+                                for (let x = -height; x < width; x += 6) {
+                                    ctx.moveTo(x, height)
+                                    ctx.lineTo(x + height, 0)
+                                }
+                                ctx.stroke()
                             }
                         }
 
+                        Text {
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: ("0" + (bar.order.indexOf(row.modelData.key) + 1)).slice(-2)
+                            color: row.sel ? Colors.accent : Colors.muted
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 10
+                        }
+
+                        Text {
+                            x: 30
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: row.modelData.label
+                            color: row.sel ? Colors.accent : Colors.fg
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 12
+                        }
+
                         MouseArea {
-                            id: hover
                             anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: bar.picked(modelData.key)
+                            onClicked: bar.picked(row.modelData.key)
                         }
                     }
                 }

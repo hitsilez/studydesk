@@ -5,7 +5,7 @@ import Quickshell.Io
 
 ColumnLayout {
     id: page
-    spacing: 14
+    spacing: 12
 
     readonly property string home: Quickshell.env("HOME")
     property string theme: ""
@@ -15,6 +15,7 @@ ColumnLayout {
     readonly property string dir: home + "/studydesk/wallpapers/" + theme
 
     onThemeChanged: { if (theme.length > 0 && !listProc.running) listProc.running = true }
+    onVisibleChanged: { if (visible && theme.length > 0 && !listProc.running) listProc.running = true }
 
     FileView {
         id: themeFile
@@ -41,19 +42,7 @@ ColumnLayout {
         onExited: page.files = page.scratch.slice()
     }
 
-    Text {
-        text: "Wallpapers"
-        color: Colors.fg
-        font.pixelSize: 20
-        font.bold: true
-    }
-
-    Text {
-        text: "Pictures for the " + page.theme.charAt(0).toUpperCase() + page.theme.slice(1) + " theme."
-        color: Colors.muted
-        font.pixelSize: 12
-        Layout.bottomMargin: 6
-    }
+    PageTitle { title: "Wallpapers"; note: "Pictures for the " + page.theme.toUpperCase() + " theme" }
 
     GridLayout {
         columns: 3
@@ -71,22 +60,47 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96
-                radius: 10
-                color: Colors.surface
-                border.width: chosen ? 2 : 1
-                border.color: chosen ? Colors.accent : Qt.alpha(Colors.fg, 0.12)
+                color: "transparent"
+                border.width: 1
+                border.color: chosen ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
                 Image {
-                    anchors.fill: parent
-                    anchors.margins: 5
+                    x: 5
+                    y: 5
+                    width: parent.width - 10
+                    height: parent.height - 28
                     source: "file://" + card.full
                     fillMode: Image.PreserveAspectCrop
                     sourceSize.width: 260
                     asynchronous: true
                 }
 
+                Text {
+                    x: 6
+                    y: parent.height - 18
+                    width: parent.width - 62
+                    elide: Text.ElideRight
+                    text: card.modelData.replace(/\.[^.]+$/, "").toUpperCase()
+                    color: card.chosen ? Colors.accent : Colors.fg
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 9
+                }
+
+                Text {
+                    visible: card.chosen
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    y: parent.height - 18
+                    text: "[ACTIVE]"
+                    color: Colors.accent
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 9
+                }
+
                 MouseArea {
+                    id: hover
                     anchors.fill: parent
+                    hoverEnabled: true
                     onClicked: {
                         page.selected = card.full
                         Quickshell.execDetached([page.home + "/studydesk/bin/wallpaper", card.full])
@@ -99,9 +113,10 @@ ColumnLayout {
     Item { Layout.fillHeight: true }
 
     Text {
-        text: "Add your own pictures by copying them into " + page.dir
+        text: "ADD PICTURES BY COPYING THEM INTO " + page.dir
         color: Colors.muted
-        font.pixelSize: 11
+        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: 9
         wrapMode: Text.WrapAnywhere
         Layout.fillWidth: true
     }

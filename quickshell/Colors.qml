@@ -13,6 +13,8 @@ Singleton {
     property color accent: "#f2f2f4"
     property color warn: "#e0af68"
     property color alert: "#f7768e"
+    property real glassOpacity: 0.55
+    readonly property color glass: Qt.alpha(root.bg, root.glassOpacity)
     property color sidebar: Qt.darker(root.surface, 1.15)
 
     function reload() { colorFile.reload() }

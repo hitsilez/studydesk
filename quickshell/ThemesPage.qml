@@ -4,28 +4,16 @@ import Quickshell
 
 ColumnLayout {
     id: page
-    spacing: 14
+    spacing: 12
 
     readonly property var themes: [
-        { key: "black", name: "Black", bg: "#0f0f11", surface: "#1d1d21", fg: "#e8e8ea", accent: "#f2f2f4" },
-        { key: "light", name: "Light", bg: "#f6f8fb", surface: "#e3e8f0", fg: "#1b2330", accent: "#2563eb" },
-        { key: "aura", name: "Aura", bg: "#0b1426", surface: "#17233f", fg: "#ece6d6", accent: "#e0b84f" },
-        { key: "entertainment", name: "Entertainment", bg: "#1a0b1f", surface: "#35133f", fg: "#fbeee6", accent: "#ff7b3d" }
+        { key: "black", name: "Black", bg: "#0f0f11", fg: "#e8e8ea", accent: "#f2f2f4" },
+        { key: "light", name: "Light", bg: "#f6f8fb", fg: "#1b2330", accent: "#2563eb" },
+        { key: "aura", name: "Aura", bg: "#0b1426", fg: "#ece6d6", accent: "#e0b84f" },
+        { key: "entertainment", name: "Entertainment", bg: "#1a0b1f", fg: "#fbeee6", accent: "#ff7b3d" }
     ]
 
-    Text {
-        text: "Themes"
-        color: Colors.fg
-        font.pixelSize: 20
-        font.bold: true
-    }
-
-    Text {
-        text: "Choose how your desktop looks."
-        color: Colors.muted
-        font.pixelSize: 12
-        Layout.bottomMargin: 6
-    }
+    PageTitle { title: "Themes"; note: "Choose how your desktop looks." }
 
     GridLayout {
         columns: 2
@@ -38,74 +26,60 @@ ColumnLayout {
             delegate: Rectangle {
                 id: card
                 required property var modelData
+                required property int index
                 readonly property bool active: Colors.accent.toString().toLowerCase() === modelData.accent.toLowerCase()
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: 118
-                radius: 12
-                color: Colors.surface
-                border.width: active ? 2 : 1
-                border.color: active ? Colors.accent : Qt.alpha(Colors.fg, 0.12)
+                Layout.preferredHeight: 112
+                color: "transparent"
+                border.width: 1
+                border.color: active ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 8
+                Rectangle {
+                    x: 8
+                    y: 8
+                    width: parent.width - 16
+                    height: parent.height - 34
+                    color: card.modelData.bg
+                    border.width: 1
+                    border.color: Qt.alpha(card.modelData.fg, 0.35)
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        radius: 8
-                        color: card.modelData.bg
+                    Rectangle { x: 6; y: 6; width: 12; height: 7; color: card.modelData.accent }
+                    Rectangle { x: 22; y: 6; width: 12; height: 7; color: "transparent"; border.width: 1; border.color: Qt.alpha(card.modelData.fg, 0.6) }
+                    Rectangle { x: parent.width / 2 - 14; y: 6; width: 28; height: 7; color: "transparent"; border.width: 1; border.color: card.modelData.accent }
+                    Rectangle { x: parent.width - 38; y: 6; width: 14; height: 7; color: "transparent"; border.width: 1; border.color: Qt.alpha(card.modelData.fg, 0.6) }
+                    Rectangle { x: parent.width - 22; y: 6; width: 16; height: 7; color: "transparent"; border.width: 1; border.color: Qt.alpha(card.modelData.fg, 0.6) }
 
-                        Rectangle {
-                            x: 8
-                            y: 8
-                            width: parent.width - 16
-                            height: 12
-                            radius: 6
-                            color: card.modelData.surface
+                    Rectangle { x: 8; y: 26; width: parent.width * 0.55; height: 1; color: card.modelData.fg; opacity: 0.8 }
+                    Rectangle { x: 8; y: 36; width: parent.width * 0.35; height: 1; color: card.modelData.accent }
+                    Rectangle { x: 8; y: 46; width: parent.width * 0.45; height: 1; color: card.modelData.fg; opacity: 0.4 }
+                }
 
-                            Rectangle {
-                                x: 6
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 6
-                                height: 6
-                                radius: 3
-                                color: card.modelData.accent
-                            }
-                        }
+                Text {
+                    x: 8
+                    y: parent.height - 22
+                    text: ("0" + (card.index + 1)) + "  " + card.modelData.name.toUpperCase()
+                    color: card.active ? Colors.accent : Colors.fg
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 11
+                    font.bold: card.active
+                }
 
-                        Rectangle {
-                            x: 8
-                            y: 30
-                            width: parent.width * 0.5
-                            height: 6
-                            radius: 3
-                            color: card.modelData.fg
-                            opacity: 0.8
-                        }
-
-                        Rectangle {
-                            x: 8
-                            y: 42
-                            width: parent.width * 0.3
-                            height: 6
-                            radius: 3
-                            color: card.modelData.accent
-                        }
-                    }
-
-                    Text {
-                        text: card.modelData.name
-                        color: Colors.fg
-                        font.pixelSize: 13
-                        font.bold: card.active
-                    }
+                Text {
+                    visible: card.active
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    y: parent.height - 21
+                    text: "[ACTIVE]"
+                    color: Colors.accent
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 9
                 }
 
                 MouseArea {
+                    id: hover
                     anchors.fill: parent
+                    hoverEnabled: true
                     onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/studydesk/bin/theme", card.modelData.key])
                 }
             }

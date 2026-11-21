@@ -10,7 +10,7 @@ Rectangle {
 
     width: 92
     height: 26
-    color: Colors.bg
+    color: Colors.glass
     border.color: Qt.alpha(Colors.fg, 0.55)
     border.width: 1
 
