@@ -35,4 +35,5 @@ Singleton {
         onLoaded: root.apply(text())
         onFileChanged: reload()
     }
+    IpcHandler { target: "colors"; function reload() { root.reload() } }
 }

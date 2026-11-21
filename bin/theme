@@ -7,6 +7,7 @@ name="${1:-$cur}"
 [ -f "$S/themes/$name/colors.css" ] || { echo "Unknown theme: $name (try: black light aura entertainment)"; exit 1; }
 echo "$name" > "$S/state/theme"
 ln -sf "$S/themes/$name/colors.css" "$S/waybar/colors.css"
+qs ipc -p "$S/quickshell" call colors reload >/dev/null 2>&1
 wall="$(cat "$S/state/wall-$name" 2>/dev/null)"
 [ -f "$wall" ] || wall="$S/wallpapers/$name/default.png"
 pkill -SIGUSR2 waybar
