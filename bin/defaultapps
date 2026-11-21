@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+cmd="$1"; cat="$2"; app="$3"
+case "$cat" in
+  browser) mime="x-scheme-handler/http"; all="x-scheme-handler/http x-scheme-handler/https text/html" ;;
+  video) mime="video/mp4"; all="video/mp4 video/x-matroska video/webm video/quicktime video/mpeg video/x-msvideo" ;;
+  music) mime="audio/mpeg"; all="audio/mpeg audio/flac audio/x-flac audio/ogg audio/x-wav audio/mp4 audio/aac" ;;
+  *) exit 1 ;;
+esac
+case "$cmd" in
+  list)
+    for f in /usr/share/applications/*.desktop "$HOME"/.local/share/applications/*.desktop; do
+      [ -f "$f" ] || continue
+      grep -q "^MimeType=.*$mime" "$f" || continue
+      grep -q '^NoDisplay=true' "$f" && continue
+      echo "$(basename "$f")|$(grep -m1 '^Name=' "$f" | cut -d= -f2-)"
+    done | sort -u ;;
+  get) xdg-mime query default "$mime" ;;
+  set)
+    for m in $all; do xdg-mime default "$app" "$m"; done
+    [ "$cat" = browser ] && xdg-settings set default-web-browser "$app"
+    exit 0 ;;
+esac

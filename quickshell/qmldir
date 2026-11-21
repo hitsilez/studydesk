@@ -14,3 +14,5 @@ WifiConnect 1.0 WifiConnect.qml
 BluetoothPage 1.0 BluetoothPage.qml
 TimePage 1.0 TimePage.qml
 ZonePicker 1.0 ZonePicker.qml
+AppChooser 1.0 AppChooser.qml
+DefaultAppsPage 1.0 DefaultAppsPage.qml

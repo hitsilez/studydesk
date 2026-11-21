@@ -94,6 +94,12 @@ ShellRoot {
                             visible: root.page === "time"
                         }
 
+                        DefaultAppsPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "apps"
+                        }
+
                         WallpapersPage {
                             anchors.fill: parent
                             anchors.margins: 24
@@ -108,7 +114,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth" && root.page !== "time"
+                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth" && root.page !== "apps" && root.page !== "time"
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14
