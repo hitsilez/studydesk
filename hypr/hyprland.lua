@@ -383,7 +383,7 @@ hl.on("hyprland.start", function()
 end)
 
 -- studydesk: app launcher on SUPER + Space (press again to close)
-hl.bind("SUPER + Space", hl.dsp.exec_cmd("pkill wofi || wofi --show drun"))
+-- hl.bind("SUPER + Space", hl.dsp.exec_cmd("pkill wofi || wofi --show drun"))
 
 -- studydesk: apply the active theme (wallpaper and colours) at login
 hl.on("hyprland.start", function()
@@ -395,3 +395,6 @@ hl.bind("SUPER + S", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call 
 hl.on("hyprland.start", function()
   hl.exec_cmd("pgrep -x qs >/dev/null || qs -p $HOME/studydesk/quickshell")
 end)
+
+-- studydesk: launcher on SUPER + Space (Quickshell)
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call launcher toggle"))

@@ -11,6 +11,8 @@ Singleton {
     property color fg: "#e8e8ea"
     property color muted: "#6e6e76"
     property color accent: "#f2f2f4"
+    property color warn: "#e0af68"
+    property color alert: "#f7768e"
     property color sidebar: Qt.darker(root.surface, 1.15)
 
     function reload() { colorFile.reload() }
@@ -26,6 +28,8 @@ Singleton {
         if (map.fg) root.fg = map.fg
         if (map.muted) root.muted = map.muted
         if (map.accent) root.accent = map.accent
+        if (map.warn) root.warn = map.warn
+        if (map.alert) root.alert = map.alert
     }
 
     FileView {
