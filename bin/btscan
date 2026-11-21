@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+{ printf 'agent NoInputNoOutput\ndefault-agent\npairable on\ndiscoverable on\nscan on\n'; sleep 40; printf 'scan off\ndiscoverable off\nquit\n'; } | bluetoothctl > /dev/null

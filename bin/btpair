@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+mac="$1"
+{ printf 'agent DisplayYesNo\ndefault-agent\npair %s\n' "$mac"; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; printf 'yes\n'; done; printf 'trust %s\nconnect %s\n' "$mac" "$mac"; sleep 8; printf 'quit\n'; } | bluetoothctl > /tmp/btpair.log 2>&1
+grep -qE 'Pairing successful|Connection successful' /tmp/btpair.log

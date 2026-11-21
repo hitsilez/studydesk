@@ -22,9 +22,10 @@ ColumnLayout {
 
     function act(mac, name, paired, connected) {
         if (actProc.running) return
+        if (scanProc.running) scanProc.running = false
         const cmd = connected ? "bluetoothctl disconnect " + mac
             : (paired ? "bluetoothctl connect " + mac
-            : "bluetoothctl pair " + mac + " && bluetoothctl trust " + mac + " && bluetoothctl connect " + mac)
+            : page.bin + "/btpair " + mac)
         page.actName = name
         page.status = (connected ? "DISCONNECTING " : "CONNECTING TO ") + name.toUpperCase() + " ..."
         actProc.command = ["sh", "-c", cmd]
@@ -69,7 +70,7 @@ ColumnLayout {
 
     Process {
         id: scanProc
-        command: ["bluetoothctl", "--timeout", "10", "scan", "on"]
+        command: [page.bin + "/btscan"]
         onStarted: page.scanning = true
         onExited: { page.scanning = false; page.refresh() }
     }
