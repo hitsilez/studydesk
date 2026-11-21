@@ -11,3 +11,4 @@ Launcher 1.0 Launcher.qml
 PageTitle 1.0 PageTitle.qml
 WifiPage 1.0 WifiPage.qml
 WifiConnect 1.0 WifiConnect.qml
+BluetoothPage 1.0 BluetoothPage.qml

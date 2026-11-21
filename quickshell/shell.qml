@@ -82,6 +82,12 @@ ShellRoot {
                             visible: root.page === "wifi"
                         }
 
+                        BluetoothPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "bluetooth"
+                        }
+
                         WallpapersPage {
                             anchors.fill: parent
                             anchors.margins: 24
@@ -96,7 +102,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi"
+                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth"
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+P="$(bluetoothctl devices Paired)"
+C="$(bluetoothctl devices Connected)"
+bluetoothctl devices | while read -r _ mac name; do
+  p=0; c=0
+  grep -q "$mac" <<< "$P" && p=1
+  grep -q "$mac" <<< "$C" && c=1
+  echo "$mac|$p|$c|$name"
+done
