@@ -12,3 +12,5 @@ PageTitle 1.0 PageTitle.qml
 WifiPage 1.0 WifiPage.qml
 WifiConnect 1.0 WifiConnect.qml
 BluetoothPage 1.0 BluetoothPage.qml
+TimePage 1.0 TimePage.qml
+ZonePicker 1.0 ZonePicker.qml

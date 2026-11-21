@@ -1,10 +1,13 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 
 PanelWindow {
     id: bar
+    property bool h12: false
+    FileView { path: Quickshell.env("HOME") + "/studydesk/state/clock12"; watchChanges: true; onLoaded: bar.h12 = text().trim() === "1"; onFileChanged: reload(); onLoadFailed: bar.h12 = false }
     anchors {
         top: true
         left: true
@@ -71,7 +74,7 @@ PanelWindow {
 
         Text {
             anchors.centerIn: parent
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: Qt.formatDateTime(clock.date, bar.h12 ? "hh:mm AP" : "HH:mm")
             color: Colors.accent
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 14
