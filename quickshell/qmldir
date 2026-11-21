@@ -9,3 +9,5 @@ BatteryBox 1.0 BatteryBox.qml
 WifiBox 1.0 WifiBox.qml
 Launcher 1.0 Launcher.qml
 PageTitle 1.0 PageTitle.qml
+WifiPage 1.0 WifiPage.qml
+WifiConnect 1.0 WifiConnect.qml

@@ -76,6 +76,12 @@ ShellRoot {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
+                        WifiPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "wifi"
+                        }
+
                         WallpapersPage {
                             anchors.fill: parent
                             anchors.margins: 24
@@ -90,7 +96,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes" && root.page !== "wallpapers"
+                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi"
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14
