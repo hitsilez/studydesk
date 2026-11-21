@@ -18,7 +18,7 @@ Rectangle {
     Text {
         x: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: box.charging ? "CHG" : "BAT"
+        text: box.pct >= 99 ? "FULL" : (box.charging ? "CHG" : "BAT")
         color: Colors.muted
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 10
