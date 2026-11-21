@@ -10,7 +10,15 @@ ColumnLayout {
     property bool triedPass: false
     property string status: ""
     property string err: ""
+    property var known: []
     signal changed()
+    Process {
+        id: knownProc
+        command: ["nmcli", "-t", "-f", "NAME", "connection", "show"]
+        stdout: SplitParser { onRead: data => c.known.push(data.trim()) }
+        onStarted: c.known = []
+    }
+    Component.onCompleted: knownProc.running = true
 
     Layout.fillWidth: true
     spacing: 6
@@ -24,6 +32,7 @@ ColumnLayout {
         c.secure = isSecure
         c.asking = false
         c.triedPass = false
+        if (isSecure && c.known.indexOf(ssid) < 0) { c.status = "PASSWORD NEEDED FOR " + ssid.toUpperCase(); c.asking = true; return }
         c.err = ""
         c.status = "CONNECTING TO " + ssid.toUpperCase() + " ..."
         run.command = ["nmcli", "device", "wifi", "connect", ssid]
@@ -48,6 +57,7 @@ ColumnLayout {
                 c.status = "CONNECTED TO " + c.target.toUpperCase()
                 c.asking = false
                 pass.text = ""
+                knownProc.running = true
             } else if (c.triedPass) {
                 c.status = "FAILED - WRONG PASSWORD OR NO CONNECTION"
                 c.asking = true
