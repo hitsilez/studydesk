@@ -410,3 +410,22 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot area"))
 
 -- studydesk: theme colours for borders and tabs (written by bin/hyprcolors)
 pcall(function() dofile(os.getenv("HOME") .. "/studydesk/state/hypr-theme.lua") end)
+
+-- studydesk: tab strip (groupbar) style
+hl.config({
+    group = {
+        groupbar = {
+            enabled = true,
+            height = 20,
+            font_family = "JetBrainsMono Nerd Font",
+            font_size = 10,
+            render_titles = true,
+            gradients = false,
+            rounding = 0,
+            indicator_height = 2,
+            indicator_gap = 3,
+            gaps_in = 3,
+            gaps_out = 4,
+        },
+    },
+})

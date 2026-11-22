@@ -9,6 +9,7 @@ ShellRoot {
     property bool open: false
     property string page: "themes"
     Bar {}
+    NotificationPopups {}
     property bool launcherOpen: false
     Launcher { open: root.launcherOpen; onCloseRequested: root.launcherOpen = false }
     IpcHandler { target: "launcher"; function toggle() { root.launcherOpen = !root.launcherOpen } }
