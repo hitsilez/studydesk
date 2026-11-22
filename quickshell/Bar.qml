@@ -13,7 +13,9 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 42
+    implicitHeight: 28
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: 19
     color: "transparent"
     WlrLayershell.namespace: "studydesk-bar"
 
@@ -33,7 +35,7 @@ PanelWindow {
 
     Row {
         x: 14
-        y: 8
+        y: 3
         spacing: 6
 
         Repeater {
@@ -41,8 +43,8 @@ PanelWindow {
             delegate: Rectangle {
                 required property int modelData
                 readonly property bool active: modelData === bar.activeId
-                width: 26
-                height: 26
+                width: 22
+                height: 22
                 color: active ? Colors.accent : Colors.glass
                 border.color: active ? Colors.accent : Qt.alpha(Colors.fg, 0.55)
                 border.width: 1
@@ -62,15 +64,15 @@ PanelWindow {
     Rectangle {
         id: clockBox
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 8
+        y: 3
         width: 96
-        height: 26
+        height: 22
         color: Colors.glass
         border.color: Colors.accent
         border.width: 1
 
-        Rectangle { x: -6; y: 12; width: 6; height: 1; color: Colors.accent }
-        Rectangle { x: clockBox.width; y: 12; width: 6; height: 1; color: Colors.accent }
+        Rectangle { x: -6; y: 10; width: 6; height: 1; color: Colors.accent }
+        Rectangle { x: clockBox.width; y: 10; width: 6; height: 1; color: Colors.accent }
 
         Text {
             anchors.centerIn: parent
@@ -84,11 +86,11 @@ PanelWindow {
     BatteryBox {
         anchors.right: parent.right
         anchors.rightMargin: 14
-        y: 8
+        y: 3
     }
     WifiBox {
         anchors.right: parent.right
         anchors.rightMargin: 146
-        y: 8
+        y: 3
     }
 }

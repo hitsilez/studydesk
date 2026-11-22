@@ -9,7 +9,7 @@ Rectangle {
     readonly property int level: !linked ? 0 : (signal >= 75 ? 4 : (signal >= 50 ? 3 : (signal >= 25 ? 2 : 1)))
 
     width: 92
-    height: 26
+    height: 22
     color: Colors.glass
     border.color: Qt.alpha(Colors.fg, 0.55)
     border.width: 1
@@ -52,7 +52,7 @@ Rectangle {
         delegate: Rectangle {
             required property int index
             x: 58 + index * 7
-            y: 20 - height
+            y: 17 - height
             width: 4
             height: 5 + index * 3
             color: index < box.level ? Colors.accent : "transparent"

@@ -10,7 +10,7 @@ Rectangle {
     readonly property color tone: pct < 12 ? Colors.alert : (pct < 25 ? Colors.warn : Colors.accent)
 
     width: 124
-    height: 26
+    height: 22
     color: Colors.glass
     border.color: Qt.alpha(Colors.fg, 0.55)
     border.width: 1
@@ -26,7 +26,7 @@ Rectangle {
 
     Rectangle {
         x: 40
-        y: 6
+        y: 4
         width: 46
         height: 10
         color: "transparent"
@@ -47,7 +47,7 @@ Rectangle {
         delegate: Rectangle {
             required property int index
             x: 40 + index * 11
-            y: 17
+            y: 15
             width: 1
             height: 4
             color: Qt.alpha(Colors.fg, 0.5)

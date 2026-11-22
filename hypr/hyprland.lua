@@ -92,10 +92,10 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 20,
+        gaps_in  = 6,
+        gaps_out = 12,
 
-        border_size = 2,
+        border_size = 1,
 
         col = {
             active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
@@ -112,7 +112,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 0,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -120,14 +120,14 @@ hl.config({
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled      = true,
+            enabled      = false,
             range        = 4,
             render_power = 3,
             color        = 0xee1a1a1a,
         },
 
         blur = {
-            enabled   = true,
+            enabled   = false,
             size      = 3,
             passes    = 1,
             vibrancy  = 0.1696,
@@ -398,3 +398,15 @@ end)
 
 -- studydesk: launcher on SUPER + Space (Quickshell)
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call launcher toggle"))
+
+-- studydesk: groups (tabbed windows): SUPER + G toggles, SUPER + ] and [ switch tabs
+hl.bind("SUPER + G", hl.dsp.group.toggle())
+hl.bind("SUPER + bracketright", hl.dsp.group.next())
+hl.bind("SUPER + bracketleft", hl.dsp.group.prev())
+
+-- studydesk: screenshots: Print = whole screen, Shift + Print = drag an area
+hl.bind("Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot area"))
+
+-- studydesk: theme colours for borders and tabs (written by bin/hyprcolors)
+pcall(function() dofile(os.getenv("HOME") .. "/studydesk/state/hypr-theme.lua") end)

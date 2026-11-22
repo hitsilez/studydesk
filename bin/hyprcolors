@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+S="$HOME/studydesk"
+t="${1:-$(cat "$S/state/theme" 2>/dev/null)}"
+css="$S/themes/$t/colors.css"
+[ -f "$css" ] || exit 1
+c() { grep -oP "@define-color $1\s+\K#[0-9a-fA-F]{6}" "$css"; }
+rgba() { echo "rgba(${1#\#}$2)"; }
+a=$(c accent); f=$(c fg); b=$(c bg)
+mkdir -p "$S/state"
+cat > "$S/state/hypr-theme.lua" << LUA
+hl.config({
+    general = { col = { active_border = "$(rgba "$a" ff)", inactive_border = "$(rgba "$f" 40)" } },
+    group = { groupbar = { col = { active = "$(rgba "$a" ff)", inactive = "$(rgba "$b" cc)" }, text_color = "$(rgba "$f" ff)" } },
+})
+LUA
