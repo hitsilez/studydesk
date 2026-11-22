@@ -15,7 +15,7 @@ PanelWindow {
     }
     implicitHeight: 28
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: 19
+    exclusiveZone: 23
     color: "transparent"
     WlrLayershell.namespace: "studydesk-bar"
 

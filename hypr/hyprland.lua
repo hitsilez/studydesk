@@ -92,8 +92,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        gaps_in  = 6,
-        gaps_out = 12,
+        gaps_in  = 4,
+        gaps_out = 6,
 
         border_size = 1,
 
