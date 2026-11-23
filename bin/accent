@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+S="$HOME/studydesk"
+t="$(cat "$S/state/theme" 2>/dev/null)"
+[ -n "$t" ] || exit 1
+case "$1" in
+  reset) rm -f "$S/state/accent-$t" ;;
+  "#"[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) echo "$1" > "$S/state/accent-$t" ;;
+  *) echo "usage: accent <#rrggbb|reset>"; exit 1 ;;
+esac
+"$S/bin/theme"

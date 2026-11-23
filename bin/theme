@@ -2,15 +2,20 @@
 S="$HOME/studydesk"
 mkdir -p "$S/state"
 cur="$(cat "$S/state/theme" 2>/dev/null)"
-[ -n "$cur" ] || cur="$(basename "$(dirname "$(readlink -f "$S/waybar/colors.css")")")"
+[ -n "$cur" ] || cur=aura
 name="${1:-$cur}"
 [ -f "$S/themes/$name/colors.css" ] || { echo "Unknown theme: $name (try: black light aura entertainment)"; exit 1; }
 echo "$name" > "$S/state/theme"
-ln -sf "$S/themes/$name/colors.css" "$S/waybar/colors.css"
+acc="$(cat "$S/state/accent-$name" 2>/dev/null)"
+if [ -n "$acc" ]; then
+  sed "s/^\(@define-color accent[[:space:]]*\)#[0-9a-fA-F]\{6\}/\1$acc/" "$S/themes/$name/colors.css" > "$S/state/colors-active.css"
+else
+  cp "$S/themes/$name/colors.css" "$S/state/colors-active.css"
+fi
+ln -sf "$S/state/colors-active.css" "$S/waybar/colors.css"
 qs ipc -p "$S/quickshell" call colors reload >/dev/null 2>&1
 wall="$(cat "$S/state/wall-$name" 2>/dev/null)"
 [ -f "$wall" ] || wall="$S/wallpapers/$name/default.png"
-pkill -SIGUSR2 waybar
 pkill -x swaybg
 setsid -f swaybg -i "$wall" -m fill >/dev/null 2>&1
 "$S/bin/hyprcolors" "$name" && hyprctl reload >/dev/null 2>&1

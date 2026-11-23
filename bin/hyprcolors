@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 S="$HOME/studydesk"
 t="${1:-$(cat "$S/state/theme" 2>/dev/null)}"
-css="$S/themes/$t/colors.css"
+css="$S/state/colors-active.css"; [ -f "$css" ] || css="$S/themes/$t/colors.css"
 [ -f "$css" ] || exit 1
 c() { grep -oP "@define-color $1\s+\K#[0-9a-fA-F]{6}" "$css"; }
 rgba() { echo "rgba(${1#\#}$2)"; }
