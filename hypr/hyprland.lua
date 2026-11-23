@@ -435,3 +435,9 @@ hl.bind("SUPER + F3", hl.dsp.exec_cmd(osd_cmd .. "vol-up"), { locked = true, rep
 hl.bind("SUPER + F4", hl.dsp.exec_cmd(osd_cmd .. "mic"), { locked = true })
 hl.bind("SUPER + F5", hl.dsp.exec_cmd(osd_cmd .. "bri-down"), { locked = true, repeating = true })
 hl.bind("SUPER + F6", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = true, repeating = true })
+
+-- studydesk: power menu on SUPER + Escape
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call power toggle"))
+
+-- studydesk: lock screen on SUPER + L
+hl.bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))

@@ -13,3 +13,11 @@ hl.config({
     group = { groupbar = { col = { active = "$(rgba "$a" ff)", inactive = "$(rgba "$b" cc)" }, text_color = "$(rgba "$f" ff)" } },
 })
 LUA
+m=$(c muted); r=$(c alert)
+{
+  echo "\$bg = rgb(${b#\#})"
+  echo "\$fg = rgb(${f#\#})"
+  echo "\$accent = rgb(${a#\#})"
+  echo "\$muted = rgb(${m#\#})"
+  echo "\$alert = rgb(${r#\#})"
+} > "$S/state/hyprlock-colors.conf"

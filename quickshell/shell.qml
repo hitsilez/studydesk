@@ -9,6 +9,9 @@ ShellRoot {
     property bool open: false
     property string page: "themes"
     Bar {}
+    property bool powerOpen: false
+    PowerMenu { open: root.powerOpen; onCloseRequested: root.powerOpen = false }
+    IpcHandler { target: "power"; function toggle() { root.powerOpen = !root.powerOpen } }
     OSD {}
     NotificationPopups {}
     property bool launcherOpen: false
