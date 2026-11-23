@@ -441,3 +441,8 @@ hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell 
 
 -- studydesk: lock screen on SUPER + L
 hl.bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+
+-- studydesk: auto-lock (dim, lock, screen off) with hypridle
+hl.on("hyprland.start", function()
+  hl.exec_cmd("pgrep -x hypridle >/dev/null || hypridle")
+end)
