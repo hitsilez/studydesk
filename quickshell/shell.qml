@@ -9,6 +9,7 @@ ShellRoot {
     property bool open: false
     property string page: "themes"
     Bar {}
+    OSD {}
     NotificationPopups {}
     property bool launcherOpen: false
     Launcher { open: root.launcherOpen; onCloseRequested: root.launcherOpen = false }

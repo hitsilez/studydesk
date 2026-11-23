@@ -17,3 +17,4 @@ ZonePicker 1.0 ZonePicker.qml
 AppChooser 1.0 AppChooser.qml
 DefaultAppsPage 1.0 DefaultAppsPage.qml
 NotificationPopups 1.0 NotificationPopups.qml
+OSD 1.0 OSD.qml

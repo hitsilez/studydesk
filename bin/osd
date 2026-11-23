@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+S="$HOME/studydesk"
+pop() { qs ipc -p "$S/quickshell" call osd popup "$1" "$2" "$3" >/dev/null 2>&1; }
+vol() {
+  local line pct m=false
+  line="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+  pct="$(awk '{printf "%d", $2*100}' <<< "$line")"
+  grep -q MUTED <<< "$line" && m=true
+  pop volume "$pct" "$m"
+}
+bri() { pop brightness "$(brightnessctl -m | cut -d, -f4 | tr -d '%')" false; }
+case "$1" in
+  vol-up) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; vol ;;
+  vol-down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; vol ;;
+  mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; vol ;;
+  mic)
+    wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then notify-send "MICROPHONE" "Muted"; else notify-send "MICROPHONE" "Live"; fi ;;
+  bri-up) brightnessctl -e4 -n2 set 5%+ >/dev/null; bri ;;
+  bri-down) brightnessctl -e4 -n2 set 5%- >/dev/null; bri ;;
+esac
