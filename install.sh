@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# studydesk installer: rebuilds the whole setup on a fresh Arch machine.
+# Usage: git clone https://github.com/hitsilez/studydesk ~/studydesk && ~/studydesk/install.sh
+set -e
+S="$(cd "$(dirname "$0")" && pwd)"
+if [ "$S" != "$HOME/studydesk" ]; then
+  echo "Please place this folder at $HOME/studydesk (the config files expect that path)."
+  exit 1
+fi
+
+PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin"
+echo "==> Installing packages"
+sudo pacman -S --needed $PKGS
+
+link() {
+  mkdir -p "$(dirname "$2")"
+  if [ -e "$2" ] && [ ! -L "$2" ]; then
+    mv "$2" "$2.studydesk-backup-$(date +%Y%m%d-%H%M%S)"
+    echo "    backed up the old $2"
+  fi
+  ln -sf "$1" "$2"
+  echo "    linked $2"
+}
+
+echo "==> Linking config files"
+link "$S/hypr/hyprland.lua" "$HOME/.config/hypr/hyprland.lua"
+link "$S/hypr/hyprlock.conf" "$HOME/.config/hypr/hyprlock.conf"
+link "$S/hypr/hypridle.conf" "$HOME/.config/hypr/hypridle.conf"
+
+echo "==> Preparing state and theme"
+chmod +x "$S"/bin/* "$S"/install.sh
+mkdir -p "$S/state" "$HOME/Pictures/Screenshots"
+[ -f "$S/state/theme" ] || echo aura > "$S/state/theme"
+[ -f "$S/state/clock12" ] || echo 0 > "$S/state/clock12"
+ln -sf "$S/themes/$(cat "$S/state/theme")/colors.css" "$S/waybar/colors.css"
+"$S/bin/hyprcolors"
+
+echo "==> System settings (asks for your password)"
+systemctl --user mask dunst.service 2>/dev/null || true
+sudo systemctl enable --now NetworkManager bluetooth
+printf '%s\n' 'polkit.addRule(function(action, subject) {' '    if (action.id == "org.freedesktop.timedate1.set-timezone" && subject.isInGroup("wheel")) {' '        return polkit.Result.YES;' '    }' '});' | sudo tee /etc/polkit-1/rules.d/49-studydesk-timezone.rules >/dev/null
+B=/sys/class/power_supply/BAT0/charge_control_end_threshold
+[ -e "$B" ] && echo 100 | sudo tee "$B" >/dev/null
+
+echo
+echo "Done. Log out and back in to start the setup."
+echo "Then run: gh auth login   (to back up changes to GitHub)"
