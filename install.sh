@@ -8,7 +8,7 @@ if [ "$S" != "$HOME/studydesk" ]; then
   exit 1
 fi
 
-PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin"
+PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm"
 echo "==> Installing packages"
 sudo pacman -S --needed $PKGS
 
@@ -43,5 +43,8 @@ B=/sys/class/power_supply/BAT0/charge_control_end_threshold
 [ -e "$B" ] && echo 100 | sudo tee "$B" >/dev/null
 
 echo
+echo "==> Login screen theme"
+"$S/bin/sddmtheme" install
+
 echo "Done. Log out and back in to start the setup."
 echo "Then run: gh auth login   (to back up changes to GitHub)"

@@ -6,8 +6,14 @@ c() { grep -oP "@define-color $1\s+\K#[0-9a-fA-F]{6}" "$css"; }
   echo "[General]"
   for k in bg surface fg muted accent warn alert; do echo "$k=$(c $k)"; done
 } > "$S/sddm/studydesk/theme.conf"
+sys=/usr/share/sddm/themes/studydesk
 if [ "$1" = install ]; then
-  sudo mkdir -p /usr/share/sddm/themes/studydesk
-  sudo cp -r "$S/sddm/studydesk/." /usr/share/sddm/themes/studydesk/
-  echo "Installed. To use it, see the SDDM settings step."
+  sudo mkdir -p "$sys"
+  sudo cp -r "$S/sddm/studydesk/." "$sys/"
+  sudo chown "$USER" "$sys/theme.conf"
+  sudo mkdir -p /etc/sddm.conf.d
+  printf '%s\n' '[Theme]' 'Current=studydesk' | sudo tee /etc/sddm.conf.d/10-studydesk.conf >/dev/null
+  echo "Login theme installed."
+elif [ -w "$sys/theme.conf" ]; then
+  cp "$S/sddm/studydesk/theme.conf" "$sys/theme.conf"
 fi

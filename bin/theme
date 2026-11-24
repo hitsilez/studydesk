@@ -19,3 +19,4 @@ wall="$(cat "$S/state/wall-$name" 2>/dev/null)"
 pkill -x swaybg
 setsid -f swaybg -i "$wall" -m fill >/dev/null 2>&1
 "$S/bin/hyprcolors" "$name" && hyprctl reload >/dev/null 2>&1
+"$S/bin/sddmtheme" >/dev/null 2>&1
