@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+S="$HOME/studydesk"
+css="$S/state/colors-active.css"; [ -f "$css" ] || css="$S/waybar/colors.css"
+c() { grep -oP "@define-color $1\s+\K#[0-9a-fA-F]{6}" "$css"; }
+{
+  echo "[General]"
+  for k in bg surface fg muted accent warn alert; do echo "$k=$(c $k)"; done
+} > "$S/sddm/studydesk/theme.conf"
+if [ "$1" = install ]; then
+  sudo mkdir -p /usr/share/sddm/themes/studydesk
+  sudo cp -r "$S/sddm/studydesk/." /usr/share/sddm/themes/studydesk/
+  echo "Installed. To use it, see the SDDM settings step."
+fi
