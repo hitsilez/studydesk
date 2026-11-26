@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# open-default browser|video|music : starts whichever app is the current default for that role
+S="$HOME/studydesk"
+id="$("$S/bin/defaultapps" get "$1" 2>/dev/null)"
+[ -n "$id" ] || { notify-send "NO DEFAULT $1" "Choose one in Settings, Default apps"; exit 1; }
+if command -v gtk-launch >/dev/null; then
+  exec gtk-launch "$id"
+fi
+for d in "$HOME/.local/share/applications" /usr/share/applications; do
+  [ -f "$d/$id" ] && exec gio launch "$d/$id"
+done
+notify-send "COULD NOT START $id"

@@ -4,6 +4,8 @@ case "$cat" in
   browser) mime="x-scheme-handler/http"; all="x-scheme-handler/http x-scheme-handler/https text/html" ;;
   video) mime="video/mp4"; all="video/mp4 video/x-matroska video/webm video/quicktime video/mpeg video/x-msvideo" ;;
   music) mime="audio/mpeg"; all="audio/mpeg audio/flac audio/x-flac audio/ogg audio/x-wav audio/mp4 audio/aac" ;;
+  files) mime="inode/directory"; all="inode/directory" ;;
+  pdf) mime="application/pdf"; all="application/pdf" ;;
   *) exit 1 ;;
 esac
 case "$cmd" in

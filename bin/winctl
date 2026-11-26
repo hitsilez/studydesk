@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# winctl focus|close <window address>
+a="$2"
+[[ "$a" =~ ^0x[0-9a-f]+$ ]] || { echo "bad address"; exit 1; }
+sel="local w = hl.get_window('address:$a'); assert(w, 'window is gone'); "
+case "$1" in
+  focus) hyprctl eval "$sel hl.dispatch(hl.dsp.focus({ window = w }))" ;;
+  close) hyprctl eval "$sel hl.dispatch(hl.dsp.window.close({ window = w }))" ;;
+  *) echo "usage: winctl focus|close <address>"; exit 1 ;;
+esac

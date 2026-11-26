@@ -34,6 +34,7 @@ PanelWindow {
     }
 
     Row {
+        id: wsRow
         x: 14
         y: 3
         spacing: 6
@@ -92,5 +93,11 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: 146
         y: 3
+    }
+    WindowTabs {
+        x: wsRow.x + wsRow.width + 12
+        y: 3
+        wsId: bar.activeId
+        maxWidth: bar.width / 2 - 48 - 12 - x
     }
 }

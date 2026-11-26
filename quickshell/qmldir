@@ -20,3 +20,6 @@ NotificationPopups 1.0 NotificationPopups.qml
 OSD 1.0 OSD.qml
 PowerMenu 1.0 PowerMenu.qml
 PalettesPage 1.0 PalettesPage.qml
+WindowTabs 1.0 WindowTabs.qml
+ShortcutBox 1.0 ShortcutBox.qml
+KeybindsPage 1.0 KeybindsPage.qml

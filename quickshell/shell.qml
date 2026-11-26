@@ -111,6 +111,12 @@ ShellRoot {
                             visible: root.page === "palettes"
                         }
 
+                        KeybindsPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "keys"
+                        }
+
                         WallpapersPage {
                             anchors.fill: parent
                             anchors.margins: 24
@@ -125,7 +131,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth" && root.page !== "apps" && root.page !== "time" && root.page !== "palettes"
+                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth" && root.page !== "apps" && root.page !== "time" && root.page !== "palettes" && root.page !== "keys"
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14

@@ -44,7 +44,11 @@ ColumnLayout {
 
     Process { id: setProc; onExited: ch.reload() }
 
-    Text { text: ch.label; color: Colors.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+    RowLayout {
+        Layout.fillWidth: true
+        Text { text: ch.label; color: Colors.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; Layout.fillWidth: true }
+        ShortcutBox { role: ch.category }
+    }
 
     Text {
         visible: ch.apps.length === 0
