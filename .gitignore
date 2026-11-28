@@ -1,1 +1,11 @@
+# Personal runtime state
 state/
+config/saved-colors.conf
+
+# Temporary backups
+*.bak
+*.backup*
+*~
+
+# Desktop metadata
+.DS_Store

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 ColumnLayout {
     id: page
@@ -101,6 +102,22 @@ ColumnLayout {
 
     function apply(hex) { Quickshell.execDetached([page.tool, hex]) }
 
+    readonly property string saver: Quickshell.env("HOME") + "/studydesk/bin/savedcolors"
+    property var saved: []
+    property var scratch: []
+
+    Process {
+        id: savedProc
+        command: [page.saver, "list"]
+        stdout: SplitParser { onRead: data => { if (data.trim().length === 7) page.scratch.push(data.trim()) } }
+        onStarted: page.scratch = []
+        onExited: page.saved = page.scratch.slice()
+    }
+
+    Timer { id: savedTimer; interval: 500; onTriggered: { if (!savedProc.running) savedProc.running = true } }
+    Component.onCompleted: savedProc.running = true
+    onVisibleChanged: { if (visible && !savedProc.running) savedProc.running = true }
+
     PageTitle { title: "Colour palettes"; note: "Customization - accent colour for this theme" }
 
     GridLayout {
@@ -188,6 +205,24 @@ ColumnLayout {
         }
 
         Text { text: "ENTER TO APPLY"; color: Colors.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9 }
+
+        Rectangle {
+            Layout.preferredWidth: 58
+            Layout.preferredHeight: 26
+            color: "transparent"
+            border.width: 1
+            border.color: saveArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Text { anchors.centerIn: parent; text: "SAVE"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+            MouseArea {
+                id: saveArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    Quickshell.execDetached([page.saver, "add", hex.text.length === 7 ? hex.text : Colors.accent.toString()])
+                    savedTimer.start()
+                }
+            }
+        }
         Item { Layout.fillWidth: true }
 
         Rectangle {
@@ -206,6 +241,51 @@ ColumnLayout {
                     Quickshell.execDetached([page.tool, "reset"])
                 }
             }
+        }
+    }
+
+    Text {
+        text: "SAVED COLOURS  -  CLICK TO USE, RIGHT CLICK TO REMOVE"
+        color: Colors.muted
+        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: 9
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
+
+        Repeater {
+            model: page.saved
+
+            delegate: Rectangle {
+                required property string modelData
+                readonly property bool on: Colors.accent.toString().toLowerCase() === modelData
+                width: 34
+                height: 26
+                color: modelData
+                border.width: on ? 2 : 1
+                border.color: on ? Colors.fg : Qt.alpha(Colors.fg, 0.35)
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            Quickshell.execDetached([page.saver, "remove", modelData])
+                            savedTimer.start()
+                        } else page.apply(modelData)
+                    }
+                }
+            }
+        }
+
+        Text {
+            visible: page.saved.length === 0
+            text: "NONE YET - TYPE A COLOUR OR PICK ONE, THEN PRESS SAVE"
+            color: Colors.muted
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 9
         }
     }
 

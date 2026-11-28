@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# savedcolors add|remove <#rrggbb> | list
+S="$HOME/studydesk"; F="$S/config/saved-colors.conf"
+mkdir -p "$S/config"; touch "$F"
+c="$(echo "$2" | tr 'A-F' 'a-f')"
+case "$1" in
+  add) [[ "$c" =~ ^#[0-9a-f]{6}$ ]] || exit 1; grep -qxF "$c" "$F" || echo "$c" >> "$F" ;;
+  remove) grep -vxF "$c" "$F" > "$F.tmp"; mv "$F.tmp" "$F" ;;
+  list) cat "$F" ;;
+esac
