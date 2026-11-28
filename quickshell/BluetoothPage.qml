@@ -9,6 +9,7 @@ ColumnLayout {
 
     readonly property string bin: Quickshell.env("HOME") + "/studydesk/bin"
     property bool powered: true
+    property bool keyboardActive: false
     property bool scanning: false
     property string status: ""
     property string actName: ""
@@ -148,6 +149,30 @@ ColumnLayout {
     ListView {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        focus: page.visible && page.keyboardActive && page.powered
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Up) {
+                if (count > 0) currentIndex = Math.max(0, currentIndex - 1)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Down) {
+                if (count > 0) currentIndex = Math.min(count - 1, currentIndex + 1)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Return ||
+                       event.key === Qt.Key_Enter ||
+                       event.key === Qt.Key_Space) {
+                if (currentIndex >= 0 && currentIndex < page.devices.length) {
+                    const d = page.devices[currentIndex]
+                    page.act(d.mac, d.name, d.paired, d.connected)
+                }
+                event.accepted = true
+            }
+        }
+        Component.onCompleted: if (count > 0) currentIndex = 0
+        onCountChanged: {
+            if (count === 0) currentIndex = -1
+            else if (currentIndex < 0) currentIndex = 0
+            else if (currentIndex >= count) currentIndex = count - 1
+        }
         visible: page.powered
         clip: true
         spacing: 4
@@ -156,11 +181,12 @@ ColumnLayout {
         delegate: Rectangle {
             id: row
             required property var modelData
+            required property int index
             width: ListView.view.width
             height: 32
-            color: "transparent"
+            color: ListView.isCurrentItem ? Qt.alpha(Colors.accent, 0.08) : "transparent"
             border.width: 1
-            border.color: modelData.connected ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+            border.color: (modelData.connected || ListView.isCurrentItem) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
             Text {
                 x: 10
@@ -187,7 +213,10 @@ ColumnLayout {
                 id: rowArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: page.act(row.modelData.mac, row.modelData.name, row.modelData.paired, row.modelData.connected)
+                onClicked: {
+                    ListView.view.currentIndex = row.index
+                    page.act(row.modelData.mac, row.modelData.name, row.modelData.paired, row.modelData.connected)
+                }
             }
         }
     }

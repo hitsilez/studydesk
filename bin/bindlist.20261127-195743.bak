@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+# bindlist            -> KEYS|LABEL|SOURCE|ID|CONFLICT (one line per shortcut)
+# bindlist check KEYS -> prints the label of the shortcut that already uses KEYS
+import os, re, sys
+S = os.path.expanduser("~/studydesk")
+ORDER = ["SUPER", "CTRL", "SHIFT", "ALT"]
+
+def canon(keys):
+    parts = [p.strip() for p in re.split(r"\s*\+\s*", keys.strip()) if p.strip()]
+    if not parts:
+        return ""
+    mods = sorted(set(p.upper() for p in parts[:-1]), key=lambda m: ORDER.index(m) if m in ORDER else 9)
+    k = parts[-1].upper() if len(parts[-1]) == 1 else parts[-1]
+    return " + ".join(mods + [k])
+
+TABLE = [
+    ("exec_cmd(terminal)", "Open terminal"), ("window.close", "Close window"),
+    ("hyprshutdown", "Log out (no confirmation)"), ("window.float", "Toggle floating window"),
+    ("exec_cmd(menu)", "Old app menu (wofi)"), ("window.pseudo", "Pseudo-tile window"),
+    ("togglesplit", "Switch split direction"),
+    ('direction = "left"', "Focus window left"), ('direction = "right"', "Focus window right"),
+    ('direction = "up"', "Focus window up"), ('direction = "down"', "Focus window down"),
+    ('"e+1"', "Next workspace"), ('"e-1"', "Previous workspace"),
+    ("window.drag", "Drag window with the mouse"), ("window.resize", "Resize window with the mouse"),
+    ("playerctl next", "Next track"), ("playerctl play-pause", "Play or pause"), ("playerctl previous", "Previous track"),
+    ('"mute"', "Mute volume"), ('"vol-down"', "Volume down"), ('"vol-up"', "Volume up"),
+    ('"mic"', "Mute microphone"), ('"bri-down"', "Brightness down"), ('"bri-up"', "Brightness up"),
+    ("call settings toggle", "Open Settings"), ("call launcher toggle", "Open launcher"),
+    ("call power toggle", "Power menu"), ("hyprlock", "Lock screen"),
+    ("group.toggle", "Group windows as tabs"), ("group.next", "Next tab in group"), ("group.prev", "Previous tab in group"),
+    ("screenshot area", "Screenshot of an area"), ("bin/screenshot", "Screenshot of the screen"),
+]
+ROLE = {"browser": "browser", "video": "video player", "music": "music player", "files": "file manager", "pdf": "PDF reader"}
+
+def label(rest):
+    for needle, text in TABLE:
+        if needle in rest:
+            return text
+    return "Other action"
+
+rows = []
+conf = S + "/hypr/keybinds.conf"
+if os.path.exists(conf):
+    for n, line in enumerate(open(conf).read().splitlines(), 1):
+        if "|" not in line:
+            continue
+        k, c = line.split("|", 1)
+        lab = "Open default " + ROLE.get(c[1:], c[1:]) if c.startswith("@") else "Run: " + c
+        rows.append([canon(k), lab, "custom", str(n)])
+
+for line in open(S + "/hypr/hyprland.lua").read().splitlines():
+    if line.strip().startswith("--") or not re.match(r"(?:local\s+\w+\s*=\s*)?studydesk_bind\(", line.lstrip()):
+        continue
+    m = re.match(r"(.*?),\s*(hl\.\w.*)$", line.split("studydesk_bind(", 1)[1])
+    if not m:
+        continue
+    kexpr, rest = m.group(1), m.group(2)
+    if re.search(r"\.\.\s*key\b", kexpr):
+        pre = "SHIFT + " if "SHIFT" in kexpr else ""
+        move = "window.move" in rest
+        for i in range(1, 11):
+            original = canon("SUPER + " + pre + str(i % 10))
+            rows.append([original, ("Move window to workspace " if move else "Go to workspace ") + str(i), "builtin", original])
+        continue
+    toks = re.findall(r'"([^"]*)"|\b(mainMod)\b', kexpr)
+    keys = "".join(a if a else "SUPER" for a, b in toks)
+    original = canon(keys)
+    rows.append([original, label(rest), "builtin", original])
+
+overrides = {}
+override_file = S + "/state/keybind-overrides.conf"
+if os.path.exists(override_file):
+    for line in open(override_file).read().splitlines():
+        if "|" in line:
+            original, replacement = line.split("|", 1)
+            overrides[canon(original).lower()] = canon(replacement)
+
+for row in rows:
+    if row[2] == "builtin":
+        row[0] = overrides.get(row[3].lower(), row[0])
+
+count = {}
+for r in rows:
+    count[r[0].lower()] = count.get(r[0].lower(), 0) + 1
+
+if len(sys.argv) > 2 and sys.argv[1] == "check":
+    want = canon(sys.argv[2]).lower()
+    print(" / ".join(r[1] for r in rows if r[0].lower() == want))
+    sys.exit(0)
+
+for r in rows:
+    print("|".join(r + ["1" if count[r[0].lower()] > 1 else "0"]))

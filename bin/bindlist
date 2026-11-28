@@ -14,6 +14,10 @@ def canon(keys):
     return " + ".join(mods + [k])
 
 TABLE = [
+    ('mode = "maximized"', "Toggle maximize"),
+    ("window.fullscreen", "Toggle fullscreen"),
+    ("window.pin", "Pin/unpin floating window"),
+    ("window.center", "Center floating window"),
     ("exec_cmd(terminal)", "Open terminal"), ("window.close", "Close window"),
     ("hyprshutdown", "Log out (no confirmation)"), ("window.float", "Toggle floating window"),
     ("exec_cmd(menu)", "Old app menu (wofi)"), ("window.pseudo", "Pseudo-tile window"),
@@ -49,9 +53,9 @@ if os.path.exists(conf):
         rows.append([canon(k), lab, "custom", str(n)])
 
 for line in open(S + "/hypr/hyprland.lua").read().splitlines():
-    if line.strip().startswith("--") or "hl.bind(" not in line:
+    if line.strip().startswith("--") or not re.match(r"(?:local\s+\w+\s*=\s*)?studydesk_bind\(", line.lstrip()):
         continue
-    m = re.match(r"(.*?),\s*(hl\.\w.*)$", line.split("hl.bind(", 1)[1])
+    m = re.match(r"(.*?),\s*(hl\.\w.*)$", line.split("studydesk_bind(", 1)[1])
     if not m:
         continue
     kexpr, rest = m.group(1), m.group(2)
@@ -59,11 +63,25 @@ for line in open(S + "/hypr/hyprland.lua").read().splitlines():
         pre = "SHIFT + " if "SHIFT" in kexpr else ""
         move = "window.move" in rest
         for i in range(1, 11):
-            rows.append([canon("SUPER + " + pre + str(i % 10)), ("Move window to workspace " if move else "Go to workspace ") + str(i), "builtin", ""])
+            original = canon("SUPER + " + pre + str(i % 10))
+            rows.append([original, ("Move window to workspace " if move else "Go to workspace ") + str(i), "builtin", original])
         continue
     toks = re.findall(r'"([^"]*)"|\b(mainMod)\b', kexpr)
     keys = "".join(a if a else "SUPER" for a, b in toks)
-    rows.append([canon(keys), label(rest), "builtin", ""])
+    original = canon(keys)
+    rows.append([original, label(rest), "builtin", original])
+
+overrides = {}
+override_file = S + "/state/keybind-overrides.conf"
+if os.path.exists(override_file):
+    for line in open(override_file).read().splitlines():
+        if "|" in line:
+            original, replacement = line.split("|", 1)
+            overrides[canon(original).lower()] = canon(replacement)
+
+for row in rows:
+    if row[2] == "builtin":
+        row[0] = overrides.get(row[3].lower(), row[0])
 
 count = {}
 for r in rows:

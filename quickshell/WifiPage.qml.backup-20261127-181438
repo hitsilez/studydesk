@@ -1,0 +1,180 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
+
+ColumnLayout {
+    id: page
+    spacing: 10
+
+    property bool radio: true
+    property var networks: []
+    property var scratch: []
+
+    function refresh() {
+        if (!radioProc.running) radioProc.running = true
+        if (!scanProc.running) scanProc.running = true
+    }
+
+    onVisibleChanged: { if (visible) refresh() }
+
+    Timer { interval: 6000; running: page.visible; repeat: true; onTriggered: page.refresh() }
+
+    Process {
+        id: radioProc
+        command: ["nmcli", "radio", "wifi"]
+        stdout: SplitParser { onRead: data => page.radio = data.trim() === "enabled" }
+    }
+
+    Process {
+        id: scanProc
+        command: ["nmcli", "-t", "-f", "IN-USE,SIGNAL,SECURITY,SSID", "device", "wifi", "list"]
+        stdout: SplitParser {
+            onRead: data => {
+                const p = data.split(":")
+                if (p.length < 4) return
+                const ssid = p.slice(3).join(":").replace(/\\:/g, ":")
+                if (ssid.length === 0) return
+                page.scratch.push({ ssid: ssid, signal: parseInt(p[1]) || 0, secure: p[2].length > 0, active: p[0] === "*" })
+            }
+        }
+        onStarted: page.scratch = []
+        onExited: {
+            const best = {}
+            for (const n of page.scratch) {
+                const o = best[n.ssid]
+                if (!o || n.active || (!o.active && n.signal > o.signal)) best[n.ssid] = n
+            }
+            const list = Object.values(best)
+            list.sort((a, b) => (b.active - a.active) || (b.signal - a.signal))
+            page.networks = list
+        }
+    }
+
+    Process { id: radioSet; onExited: page.refresh() }
+    Process { id: rescanProc; command: ["nmcli", "device", "wifi", "rescan"]; onExited: page.refresh() }
+
+    PageTitle { title: "Wi-Fi"; note: "Connections - wireless networks" }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 10
+
+        Text {
+            text: "WIRELESS RADIO"
+            color: Colors.fg
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 11
+            Layout.fillWidth: true
+        }
+
+        Rectangle {
+            Layout.preferredWidth: 46
+            Layout.preferredHeight: 20
+            color: "transparent"
+            border.width: 1
+            border.color: page.radio ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle { x: page.radio ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.radio ? Colors.accent : Colors.muted }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: { radioSet.command = ["nmcli", "radio", "wifi", page.radio ? "off" : "on"]; radioSet.running = true }
+            }
+        }
+
+        Text {
+            text: page.radio ? "ON" : "OFF"
+            color: page.radio ? Colors.accent : Colors.muted
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 11
+            Layout.preferredWidth: 24
+        }
+
+        Rectangle {
+            Layout.preferredWidth: 68
+            Layout.preferredHeight: 20
+            color: "transparent"
+            border.width: 1
+            border.color: rescanArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Text { anchors.centerIn: parent; text: "RESCAN"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+            MouseArea { id: rescanArea; anchors.fill: parent; hoverEnabled: true; onClicked: rescanProc.running = true }
+        }
+    }
+
+    Text {
+        visible: !page.radio
+        text: "WIRELESS RADIO IS OFF"
+        color: Colors.muted
+        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: 11
+    }
+
+    WifiConnect { id: connector; onChanged: page.refresh() }
+
+    ListView {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        visible: page.radio
+        clip: true
+        spacing: 4
+        model: page.networks
+
+        delegate: Rectangle {
+            id: row
+            required property var modelData
+            width: ListView.view.width
+            height: 32
+            color: "transparent"
+            border.width: 1
+            border.color: modelData.active ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+
+            Repeater {
+                model: 4
+                delegate: Rectangle {
+                    required property int index
+                    readonly property int lvl: row.modelData.signal >= 75 ? 4 : (row.modelData.signal >= 50 ? 3 : (row.modelData.signal >= 25 ? 2 : 1))
+                    x: 10 + index * 6
+                    y: 22 - height
+                    width: 4
+                    height: 5 + index * 3
+                    color: index < lvl ? Colors.accent : "transparent"
+                    border.width: 1
+                    border.color: index < lvl ? Colors.accent : Qt.alpha(Colors.fg, 0.4)
+                }
+            }
+
+            Text {
+                x: 44
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 170
+                elide: Text.ElideRight
+                text: row.modelData.ssid
+                color: row.modelData.active ? Colors.accent : Colors.fg
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 12
+            }
+
+            Text {
+                visible: row.modelData.active
+                anchors.right: parent.right
+                anchors.rightMargin: 34
+                anchors.verticalCenter: parent.verticalCenter
+                text: "[CONNECTED]"
+                color: Colors.accent
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 9
+            }
+
+            Text {
+                visible: row.modelData.secure
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                text: "\uf023"
+                color: Colors.muted
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 12
+            }
+
+            MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; onClicked: connector.begin(row.modelData.ssid, row.modelData.secure, row.modelData.active) }
+        }
+    }
+}

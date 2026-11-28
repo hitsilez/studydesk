@@ -269,30 +269,59 @@ hl.device({
 ---- KEYBINDINGS ----
 ---------------------
 
+-- studydesk: load optional key changes saved from Settings.
+local studydesk_key_overrides = {}
+local studydesk_override_file = io.open(
+    (os.getenv("HOME") or "") .. "/studydesk/state/keybind-overrides.conf",
+    "r"
+)
+if studydesk_override_file then
+    for line in studydesk_override_file:lines() do
+        local original, replacement = line:match("^([^|]+)|([^|]+)$")
+        if original and replacement then
+            studydesk_key_overrides[original] = replacement
+        end
+    end
+    studydesk_override_file:close()
+end
+
+local function studydesk_bind(keys, dispatcher, options)
+    local active_keys = studydesk_key_overrides[keys] or keys
+    if options == nil then
+        return hl.bind(active_keys, dispatcher)
+    end
+    return hl.bind(active_keys, dispatcher, options)
+end
+
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+studydesk_bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+local closeWindowBind = studydesk_bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+studydesk_bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+studydesk_bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+studydesk_bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+studydesk_bind(mainMod .. " + P", hl.dsp.window.pseudo())
+studydesk_bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+studydesk_bind("F11", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+studydesk_bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+studydesk_bind(mainMod .. " + I", hl.dsp.window.pin({ action = "toggle" }))
+studydesk_bind(mainMod .. " + SHIFT + I", hl.dsp.window.center())
+studydesk_bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+studydesk_bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
+studydesk_bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+studydesk_bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
+studydesk_bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    studydesk_bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
+    studydesk_bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
 -- Example special workspace (scratchpad)
@@ -300,22 +329,22 @@ end
 -- hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+studydesk_bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+studydesk_bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+studydesk_bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+studydesk_bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 
 -- Custom SUPER Audio Controls
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+studydesk_bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+studydesk_bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+studydesk_bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+studydesk_bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 
 --------------------------------
@@ -381,22 +410,22 @@ hl.on("hyprland.start", function()
 end)
 
 -- studydesk: settings panel on SUPER + S, started at login
-hl.bind("SUPER + S", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call settings toggle"))
+studydesk_bind("SUPER + S", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call settings toggle"))
 hl.on("hyprland.start", function()
   hl.exec_cmd("pgrep -x qs >/dev/null || qs -p $HOME/studydesk/quickshell")
 end)
 
 -- studydesk: launcher on SUPER + Space (Quickshell)
-hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call launcher toggle"))
+studydesk_bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call launcher toggle"))
 
 -- studydesk: groups (tabbed windows): SUPER + G toggles, SUPER + ] and [ switch tabs
-hl.bind("SUPER + G", hl.dsp.group.toggle())
-hl.bind("SUPER + bracketright", hl.dsp.group.next())
-hl.bind("SUPER + bracketleft", hl.dsp.group.prev())
+studydesk_bind("SUPER + G", hl.dsp.group.toggle())
+studydesk_bind("SUPER + bracketright", hl.dsp.group.next())
+studydesk_bind("SUPER + bracketleft", hl.dsp.group.prev())
 
 -- studydesk: screenshots: Print = whole screen, Shift + Print = drag an area
-hl.bind("Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot area"))
+studydesk_bind("Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot"))
+studydesk_bind("SHIFT + Print", hl.dsp.exec_cmd("$HOME/studydesk/bin/screenshot area"))
 
 -- studydesk: theme colours for borders and tabs (written by bin/hyprcolors)
 pcall(function() dofile(os.getenv("HOME") .. "/studydesk/state/hypr-theme.lua") end)
@@ -422,24 +451,24 @@ hl.config({
 
 -- studydesk: volume, microphone and brightness keys with pop-ups; SUPER + F1-F6 work on any keyboard
 local osd_cmd = os.getenv("HOME") .. "/studydesk/bin/osd "
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(osd_cmd .. "mute"), { locked = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd_cmd .. "vol-down"), { locked = true, repeating = true })
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd_cmd .. "vol-up"), { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(osd_cmd .. "mic"), { locked = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osd_cmd .. "bri-down"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = true, repeating = true })
-hl.bind("SUPER + F1", hl.dsp.exec_cmd(osd_cmd .. "mute"), { locked = true })
-hl.bind("SUPER + F2", hl.dsp.exec_cmd(osd_cmd .. "vol-down"), { locked = true, repeating = true })
-hl.bind("SUPER + F3", hl.dsp.exec_cmd(osd_cmd .. "vol-up"), { locked = true, repeating = true })
-hl.bind("SUPER + F4", hl.dsp.exec_cmd(osd_cmd .. "mic"), { locked = true })
-hl.bind("SUPER + F5", hl.dsp.exec_cmd(osd_cmd .. "bri-down"), { locked = true, repeating = true })
-hl.bind("SUPER + F6", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = true, repeating = true })
+studydesk_bind("XF86AudioMute", hl.dsp.exec_cmd(osd_cmd .. "mute"), { locked = true })
+studydesk_bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd_cmd .. "vol-down"), { locked = true, repeating = true })
+studydesk_bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd_cmd .. "vol-up"), { locked = true, repeating = true })
+studydesk_bind("XF86AudioMicMute", hl.dsp.exec_cmd(osd_cmd .. "mic"), { locked = true })
+studydesk_bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osd_cmd .. "bri-down"), { locked = true, repeating = true })
+studydesk_bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = true, repeating = true })
+studydesk_bind("SUPER + F1", hl.dsp.exec_cmd(osd_cmd .. "mute"), { locked = true })
+studydesk_bind("SUPER + F2", hl.dsp.exec_cmd(osd_cmd .. "vol-down"), { locked = true, repeating = true })
+studydesk_bind("SUPER + F3", hl.dsp.exec_cmd(osd_cmd .. "vol-up"), { locked = true, repeating = true })
+studydesk_bind("SUPER + F4", hl.dsp.exec_cmd(osd_cmd .. "mic"), { locked = true })
+studydesk_bind("SUPER + F5", hl.dsp.exec_cmd(osd_cmd .. "bri-down"), { locked = true, repeating = true })
+studydesk_bind("SUPER + F6", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = true, repeating = true })
 
 -- studydesk: power menu on SUPER + Escape
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call power toggle"))
+studydesk_bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call power toggle"))
 
 -- studydesk: lock screen on SUPER + L
-hl.bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+studydesk_bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 -- studydesk: auto-lock (dim, lock, screen off) with hypridle
 hl.on("hyprland.start", function()

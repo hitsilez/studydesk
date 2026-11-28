@@ -12,6 +12,38 @@ ColumnLayout {
         { key: "aura", name: "Aura", bg: "#0b1426", fg: "#ece6d6", accent: "#e0b84f" },
         { key: "entertainment", name: "Entertainment", bg: "#1a0b1f", fg: "#fbeee6", accent: "#ff7b3d" }
     ]
+    property bool keyboardActive: false
+    property int navIndex: 0
+
+    function activateTheme(index) {
+        if (index < 0 || index >= themes.length) return
+        Quickshell.execDetached([Quickshell.env("HOME") + "/studydesk/bin/theme", themes[index].key])
+    }
+
+    onKeyboardActiveChanged: {
+        if (keyboardActive && visible)
+            Qt.callLater(() => page.forceActiveFocus())
+    }
+
+    Keys.priority: Keys.AfterItem
+    Keys.onPressed: event => {
+        if (!page.keyboardActive) return
+        if (event.key === Qt.Key_Left || event.key === Qt.Key_Right ||
+            event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            let next = page.navIndex
+            if (event.key === Qt.Key_Left) next--
+            else if (event.key === Qt.Key_Right) next++
+            else if (event.key === Qt.Key_Up) next -= 2
+            else if (event.key === Qt.Key_Down) next += 2
+            page.navIndex = Math.max(0, Math.min(page.themes.length - 1, next))
+            event.accepted = true
+        } else if (event.key === Qt.Key_Return ||
+                   event.key === Qt.Key_Enter ||
+                   event.key === Qt.Key_Space) {
+            page.activateTheme(page.navIndex)
+            event.accepted = true
+        }
+    }
 
     PageTitle { title: "Themes"; note: "Choose how your desktop looks." }
 
@@ -31,9 +63,9 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 112
-                color: "transparent"
                 border.width: 1
-                border.color: active ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+                color: page.keyboardActive && page.navIndex === index ? Qt.alpha(Colors.accent, 0.10) : "transparent"
+                border.color: (page.keyboardActive && page.navIndex === index) || active ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
                 Rectangle {
                     x: 8
@@ -80,7 +112,10 @@ ColumnLayout {
                     id: hover
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/studydesk/bin/theme", card.modelData.key])
+                    onClicked: {
+                        page.navIndex = index
+                        page.activateTheme(index)
+                    }
                 }
             }
         }

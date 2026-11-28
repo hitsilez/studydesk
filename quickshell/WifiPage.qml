@@ -7,6 +7,8 @@ ColumnLayout {
     spacing: 10
 
     property bool radio: true
+    property bool keyboardActive: false
+    property int navIndex: 0
     property var networks: []
     property var scratch: []
 
@@ -16,6 +18,14 @@ ColumnLayout {
     }
 
     onVisibleChanged: { if (visible) refresh() }
+
+    function clampNavigation() {
+        const maxIndex = radio ? networks.length + 1 : 1
+        navIndex = Math.max(0, Math.min(maxIndex, navIndex))
+    }
+
+    onNetworksChanged: clampNavigation()
+    onRadioChanged: clampNavigation()
 
     Timer { interval: 6000; running: page.visible; repeat: true; onTriggered: page.refresh() }
 
@@ -72,7 +82,7 @@ ColumnLayout {
             Layout.preferredHeight: 20
             color: "transparent"
             border.width: 1
-            border.color: page.radio ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            border.color: page.keyboardActive && page.navIndex === 0 ? Colors.accent : (page.radio ? Colors.accent : Qt.alpha(Colors.fg, 0.5))
             Rectangle { x: page.radio ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.radio ? Colors.accent : Colors.muted }
             MouseArea {
                 anchors.fill: parent
@@ -93,7 +103,7 @@ ColumnLayout {
             Layout.preferredHeight: 20
             color: "transparent"
             border.width: 1
-            border.color: rescanArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            border.color: (page.keyboardActive && page.navIndex === 1) || rescanArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
             Text { anchors.centerIn: parent; text: "RESCAN"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
             MouseArea { id: rescanArea; anchors.fill: parent; hoverEnabled: true; onClicked: rescanProc.running = true }
         }
@@ -109,9 +119,55 @@ ColumnLayout {
 
     WifiConnect { id: connector; onChanged: page.refresh() }
 
+    Keys.priority: Keys.AfterItem
+    onKeyboardActiveChanged: {
+        if (keyboardActive && visible)
+            Qt.callLater(() => page.forceActiveFocus())
+    }
+
+    Keys.onPressed: event => {
+        if (!page.keyboardActive) return
+
+        if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            const maxIndex = page.radio ? page.networks.length + 1 : 1
+            const direction = event.key === Qt.Key_Up ? -1 : 1
+            page.navIndex = Math.max(0, Math.min(maxIndex, page.navIndex + direction))
+
+            if (page.navIndex >= 2)
+                networkList.currentIndex = page.navIndex - 2
+
+            event.accepted = true
+        } else if (event.key === Qt.Key_Return ||
+                   event.key === Qt.Key_Enter ||
+                   event.key === Qt.Key_Space) {
+            if (page.navIndex === 0) {
+                radioSet.command = ["nmcli", "radio", "wifi", page.radio ? "off" : "on"]
+                radioSet.running = true
+            } else if (page.navIndex === 1) {
+                if (!rescanProc.running)
+                    rescanProc.running = true
+            } else {
+                const index = page.navIndex - 2
+                if (index >= 0 && index < page.networks.length) {
+                    const n = page.networks[index]
+                    connector.begin(n.ssid, n.secure, n.active)
+                }
+            }
+            event.accepted = true
+        }
+    }
+
     ListView {
+        id: networkList
         Layout.fillWidth: true
         Layout.fillHeight: true
+        focus: false
+        Component.onCompleted: if (count > 0) currentIndex = 0
+        onCountChanged: {
+            if (count === 0) currentIndex = -1
+            else if (currentIndex < 0) currentIndex = 0
+            else if (currentIndex >= count) currentIndex = count - 1
+        }
         visible: page.radio
         clip: true
         spacing: 4
@@ -120,11 +176,12 @@ ColumnLayout {
         delegate: Rectangle {
             id: row
             required property var modelData
+            required property int index
             width: ListView.view.width
             height: 32
-            color: "transparent"
+            color: page.navIndex >= 2 && ListView.isCurrentItem ? Qt.alpha(Colors.accent, 0.08) : "transparent"
             border.width: 1
-            border.color: modelData.active ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+            border.color: (modelData.active || (page.navIndex >= 2 && ListView.isCurrentItem)) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
             Repeater {
                 model: 4
@@ -174,7 +231,15 @@ ColumnLayout {
                 font.pixelSize: 12
             }
 
-            MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; onClicked: connector.begin(row.modelData.ssid, row.modelData.secure, row.modelData.active) }
+            MouseArea {
+                id: rowArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    ListView.view.currentIndex = row.index
+                    connector.begin(row.modelData.ssid, row.modelData.secure, row.modelData.active)
+                }
+            }
         }
     }
 }

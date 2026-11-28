@@ -4,6 +4,7 @@ import QtQuick.Layouts
 Rectangle {
     id: bar
     property string current: "themes"
+    property bool navFocus: true
     signal picked(string key)
 
     color: "transparent"
@@ -74,7 +75,7 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
                         color: "transparent"
-                        border.color: sel ? Colors.accent : "transparent"
+                        border.color: sel ? (bar.navFocus ? Colors.accent : Qt.alpha(Colors.accent, 0.45)) : "transparent"
                         border.width: 1
 
                         Canvas {
