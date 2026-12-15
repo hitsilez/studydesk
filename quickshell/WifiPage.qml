@@ -236,9 +236,23 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    ListView.view.currentIndex = row.index
+                    networkList.currentIndex = row.index
                     connector.begin(row.modelData.ssid, row.modelData.secure, row.modelData.active)
                 }
+            }
+
+            Rectangle {
+                visible: row.modelData.active
+                anchors.right: parent.right
+                anchors.rightMargin: 104
+                anchors.verticalCenter: parent.verticalCenter
+                width: 56
+                height: 18
+                color: "transparent"
+                border.width: 1
+                border.color: forgetArea.containsMouse ? Colors.alert : Qt.alpha(Colors.fg, 0.5)
+                Text { anchors.centerIn: parent; text: "FORGET"; color: forgetArea.containsMouse ? Colors.alert : Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9 }
+                MouseArea { id: forgetArea; anchors.fill: parent; hoverEnabled: true; onClicked: connector.forget(row.modelData.ssid) }
             }
         }
     }

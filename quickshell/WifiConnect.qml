@@ -8,9 +8,19 @@ ColumnLayout {
     property bool secure: false
     property bool asking: false
     property bool triedPass: false
+    property bool showPass: false
     property string status: ""
     property string err: ""
     property var known: []
+    function forget(ssid) {
+        if (run.running || forgetProc.running) return
+        c.forgetName = ssid
+        c.asking = false
+        c.err = ""
+        c.status = "FORGETTING " + ssid.toUpperCase() + " ..."
+        forgetProc.command = ["nmcli", "connection", "delete", "id", ssid]
+        forgetProc.running = true
+    }
     signal changed()
     Process {
         id: knownProc
@@ -19,6 +29,15 @@ ColumnLayout {
         onStarted: c.known = []
     }
     Component.onCompleted: knownProc.running = true
+    property string forgetName: ""
+    Process {
+        id: forgetProc
+        onExited: code => {
+            c.status = code === 0 ? "FORGOT " + c.forgetName.toUpperCase() : "FAILED TO FORGET " + c.forgetName.toUpperCase()
+            knownProc.running = true
+            c.changed()
+        }
+    }
 
     Layout.fillWidth: true
     spacing: 6
@@ -35,7 +54,7 @@ ColumnLayout {
         if (isSecure && c.known.indexOf(ssid) < 0) { c.status = "PASSWORD NEEDED FOR " + ssid.toUpperCase(); c.asking = true; return }
         c.err = ""
         c.status = "CONNECTING TO " + ssid.toUpperCase() + " ..."
-        run.command = ["nmcli", "device", "wifi", "connect", ssid]
+        run.command = ["nmcli", "-w", "20", "device", "wifi", "connect", ssid]
         run.running = true
     }
 
@@ -45,7 +64,7 @@ ColumnLayout {
         c.triedPass = true
         c.asking = false
         c.status = "CONNECTING TO " + c.target.toUpperCase() + " ..."
-        run.command = ["nmcli", "device", "wifi", "connect", c.target, "password", pass.text]
+        run.command = ["nmcli", "-w", "20", "device", "wifi", "connect", c.target, "password", pass.text]
         run.running = true
     }
 
@@ -103,7 +122,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 5
                 clip: true
-                echoMode: TextInput.Password
+                echoMode: c.showPass ? TextInput.Normal : TextInput.Password
                 color: Colors.fg
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
@@ -111,6 +130,16 @@ ColumnLayout {
                 onAccepted: c.submit()
                 Keys.onEscapePressed: { c.asking = false; c.status = ""; pass.text = "" }
             }
+        }
+
+        Rectangle {
+            Layout.preferredWidth: 56
+            Layout.preferredHeight: 24
+            color: "transparent"
+            border.width: 1
+            border.color: Colors.accent
+            Text { anchors.centerIn: parent; text: c.showPass ? "HIDE" : "SHOW"; color: Colors.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+            MouseArea { anchors.fill: parent; onClicked: c.showPass = !c.showPass }
         }
 
         Rectangle {
