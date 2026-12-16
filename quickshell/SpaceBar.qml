@@ -33,45 +33,22 @@ PanelWindow {
         go.running = true
     }
 
-    Rectangle {
-        x: 6
-        y: 3
-        height: 22
-        width: row.width + 24
-        color: Colors.glass
-        border.width: 1
-        border.color: Qt.alpha(Colors.fg, 0.4)
 
-        Row {
-            id: row
-            anchors.centerIn: parent
-            spacing: 14
-            Repeater {
-                model: bar.wsIds
-                delegate: Item {
-                    id: ws
-                    required property int modelData
-                    readonly property bool on: modelData === bar.activeId
-                    width: 14
-                    height: 22
-                    Rectangle {
-                        id: star
-                        anchors.centerIn: parent
-                        width: ws.on ? 9 : 5
-                        height: width
-                        rotation: 45
-                        color: ws.on ? Colors.accent : Colors.muted
-                        SequentialAnimation on opacity {
-                            running: bar.glow && ws.on
-                            loops: Animation.Infinite
-                            NumberAnimation { to: 0.45; duration: 1600 }
-                            NumberAnimation { to: 1.0; duration: 1600 }
-                            onRunningChanged: if (!running) star.opacity = 1
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: bar.goTo(ws.modelData) }
-                }
-            }
+    SpacePill {
+        x: 8
+        y: 0
+        Text {
+            height: 28
+            verticalAlignment: Text.AlignVCenter
+            text: Quickshell.env("USER").toUpperCase()
+            color: Colors.fg
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 11
+        }
+        SpaceWorkspaces {
+            ids: bar.wsIds
+            focused: bar.activeId
+            onPick: n => bar.goTo(n)
         }
     }
 

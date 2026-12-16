@@ -26,3 +26,5 @@ KeybindsPage 1.0 KeybindsPage.qml
 PhonePage 1.0 PhonePage.qml
 BarSwitch 1.0 BarSwitch.qml
 SpaceBar 1.0 SpaceBar.qml
+SpacePill 1.0 SpacePill.qml
+SpaceWorkspaces 1.0 SpaceWorkspaces.qml

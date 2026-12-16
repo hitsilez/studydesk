@@ -15,12 +15,17 @@ Scope {
     }
 
     LazyLoader {
-        active: sw.which !== "space"
+        active: sw.which !== "space" && sw.which !== "elifouts"
         component: Bar {}
     }
 
     LazyLoader {
         active: sw.which === "space"
         component: SpaceBar {}
+    }
+
+    Process {
+        command: ["qs", "-p", Quickshell.env("HOME") + "/studydesk/elifouts/hypr/quickshell"]
+        running: sw.which === "elifouts"
     }
 }
