@@ -8,9 +8,15 @@ if [ "$S" != "$HOME/studydesk" ]; then
   exit 1
 fi
 
-PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm"
+PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm scrcpy zathura zathura-pdf-mupdf mousepad lm_sensors"
 echo "==> Installing packages"
-sudo pacman -S --needed $PKGS
+ok=0
+for try in 1 2 3 4 5; do
+    if sudo pacman -S --needed --noconfirm $PKGS; then ok=1; break; fi
+    echo "    download failed, retrying ($try of 5) ..."
+    sleep 3
+done
+[ "$ok" = 1 ] || { echo "Package install failed. Check your connection and run install.sh again."; exit 1; }
 
 link() {
   mkdir -p "$(dirname "$2")"
@@ -30,6 +36,9 @@ link "$S/hypr/hypridle.conf" "$HOME/.config/hypr/hypridle.conf"
 echo "==> Preparing state and theme"
 chmod +x "$S"/bin/* "$S"/install.sh
 mkdir -p "$S/state" "$HOME/Pictures/Screenshots"
+mkdir -p "$HOME/Notes"
+xdg-mime default org.pwmt.zathura.desktop application/pdf || true
+xdg-mime default org.xfce.mousepad.desktop text/plain || true
 [ -f "$S/state/theme" ] || echo aura > "$S/state/theme"
 [ -f "$S/state/clock12" ] || echo 0 > "$S/state/clock12"
 ln -sf "$S/themes/$(cat "$S/state/theme")/colors.css" "$S/waybar/colors.css"
