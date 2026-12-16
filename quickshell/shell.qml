@@ -12,7 +12,7 @@ ShellRoot {
     property bool dragged: false
     property real px: 0
     property real py: 0
-    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "time", "apps", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "time", "apps", "keys"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
     BarSwitch {}
     property bool powerOpen: false
@@ -162,6 +162,13 @@ ShellRoot {
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "phone"
+                            keyboardActive: root.contentMode
+                        }
+
+                        TopBarPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "topbar"
                             keyboardActive: root.contentMode
                         }
 
