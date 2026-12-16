@@ -18,4 +18,9 @@ Scope {
         active: sw.which !== "space"
         component: Bar {}
     }
+
+    LazyLoader {
+        active: sw.which === "space"
+        component: SpaceBar {}
+    }
 }

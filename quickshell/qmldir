@@ -25,3 +25,4 @@ ShortcutBox 1.0 ShortcutBox.qml
 KeybindsPage 1.0 KeybindsPage.qml
 PhonePage 1.0 PhonePage.qml
 BarSwitch 1.0 BarSwitch.qml
+SpaceBar 1.0 SpaceBar.qml
