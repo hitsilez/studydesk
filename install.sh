@@ -9,6 +9,7 @@ if [ "$S" != "$HOME/studydesk" ]; then
 fi
 
 PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm scrcpy zathura zathura-pdf-mupdf mousepad lm_sensors"
+bash "$S/bin/banner" || true
 echo "==> Installing packages"
 ok=0
 for try in 1 2 3 4 5; do
