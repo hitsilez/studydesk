@@ -14,7 +14,7 @@ ShellRoot {
     property real py: 0
     readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "time", "apps", "keys"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
-    Bar {}
+    BarSwitch {}
     property bool powerOpen: false
     PowerMenu { open: root.powerOpen; onCloseRequested: root.powerOpen = false }
     IpcHandler { target: "power"; function toggle() { root.powerOpen = !root.powerOpen } }
