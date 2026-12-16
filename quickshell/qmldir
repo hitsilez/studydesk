@@ -23,3 +23,4 @@ PalettesPage 1.0 PalettesPage.qml
 WindowTabs 1.0 WindowTabs.qml
 ShortcutBox 1.0 ShortcutBox.qml
 KeybindsPage 1.0 KeybindsPage.qml
+PhonePage 1.0 PhonePage.qml

@@ -158,6 +158,13 @@ ShellRoot {
                             keyboardActive: root.contentMode
                         }
 
+                        PhonePage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "phone"
+                            keyboardActive: root.contentMode
+                        }
+
                         TimePage {
                             anchors.fill: parent
                             anchors.margins: 24
