@@ -15,6 +15,19 @@ ColumnLayout {
     property string actName: ""
     property var devices: []
     property var scratch: []
+    property bool discoverable: false
+    function setDiscoverable(on) {
+        discSet.command = ["sh", "-c", on ? "bluetoothctl pairable on; bluetoothctl discoverable on" : "bluetoothctl discoverable off"]
+        discSet.running = true
+        page.discoverable = on
+    }
+    Process { id: discSet; onExited: discProc.running = true }
+    Process {
+        id: discProc
+        command: ["sh", "-c", "bluetoothctl show | grep -i Discoverable:"]
+        stdout: SplitParser { onRead: data => page.discoverable = data.indexOf("yes") >= 0 }
+    }
+    Timer { interval: 3000; running: page.visible; repeat: true; onTriggered: { if (!discProc.running) discProc.running = true } }
 
     function refresh() {
         if (!powerProc.running) powerProc.running = true
@@ -120,6 +133,22 @@ ColumnLayout {
             Text { anchors.centerIn: parent; text: page.scanning ? "SCANNING" : "SCAN"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
             MouseArea { id: scanArea; anchors.fill: parent; hoverEnabled: true; onClicked: { if (page.powered && !scanProc.running) scanProc.running = true } }
         }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 10
+        Text { text: "VISIBLE TO OTHER DEVICES"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; Layout.fillWidth: true }
+        Rectangle {
+            Layout.preferredWidth: 46
+            Layout.preferredHeight: 20
+            color: "transparent"
+            border.width: 1
+            border.color: page.discoverable ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle { x: page.discoverable ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.discoverable ? Colors.accent : Colors.muted }
+            MouseArea { anchors.fill: parent; onClicked: page.setDiscoverable(!page.discoverable) }
+        }
+        Text { text: page.discoverable ? "ON" : "OFF"; color: page.discoverable ? Colors.accent : Colors.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; Layout.preferredWidth: 24 }
     }
 
     Text {

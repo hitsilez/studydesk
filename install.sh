@@ -48,6 +48,10 @@ ln -sf "$S/themes/$(cat "$S/state/theme")/colors.css" "$S/waybar/colors.css"
 echo "==> System settings (asks for your password)"
 systemctl --user mask dunst.service 2>/dev/null || true
 sudo systemctl enable --now NetworkManager bluetooth
+grep -q "^#AlwaysPairable" /etc/bluetooth/main.conf && {
+    sudo sed -i "s/^#AlwaysPairable.*/AlwaysPairable = true/" /etc/bluetooth/main.conf
+    sudo systemctl restart bluetooth
+}
 printf '%s\n' 'polkit.addRule(function(action, subject) {' '    if (action.id == "org.freedesktop.timedate1.set-timezone" && subject.isInGroup("wheel")) {' '        return polkit.Result.YES;' '    }' '});' | sudo tee /etc/polkit-1/rules.d/49-studydesk-timezone.rules >/dev/null
 B=/sys/class/power_supply/BAT0/charge_control_end_threshold
 [ -e "$B" ] && echo 100 | sudo tee "$B" >/dev/null
