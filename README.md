@@ -31,3 +31,25 @@ Log out and back in when it finishes, then run `gh auth login`.
 - `bin/sheet <theme>` draws a blueprint-sheet wallpaper
 
 Wallpapers live in `wallpapers/<theme>/`. Add your own pictures there and pick them in Settings.
+
+## Top bar
+
+Settings, Top bar lets you choose between three bars:
+
+- **Blueprint**: the original studydesk bar, the lightest option.
+- **Space lite**: a bracketed pill with a glowing workspace star, no background work.
+- **Space full**: the Space bar from elifouts/Dotfiles, with hover menus, a music panel, timer, colour picker, screenshots and screen recording.
+
+The choice is stored in `state/bar` (`blueprint`, `space` or `elifouts`).
+
+## Phone mirroring
+
+Settings, Phone mirroring shows your phone with scrcpy. Pick LOW, MEDIUM or HIGH quality, or press DESKTOP MODE for a wide, resizable desktop-style window.
+
+## Bluetooth
+
+Settings, Bluetooth has a switch to make the laptop visible to other devices. The installer also sets `AlwaysPairable = true` in `/etc/bluetooth/main.conf`.
+
+## Credits
+
+The Space top bar in `elifouts/` comes from [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles). It is copied with small changes so it works in studydesk: helper paths point to the Space folder, the capture and colour picker scripts are found inside studydesk, and the clock follows the 12/24-hour switch in Settings. Thanks to elifouts for publishing it.
