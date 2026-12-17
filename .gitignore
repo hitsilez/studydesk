@@ -9,3 +9,7 @@ config/saved-colors.conf
 
 # Desktop metadata
 .DS_Store
+
+# Our own safety backups
+*.before-*
+*.studydesk-backup-*
