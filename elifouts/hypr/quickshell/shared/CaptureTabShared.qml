@@ -13,7 +13,7 @@ Item {
     property int elapsed: 0
     signal done()
 
-    readonly property string dir: HyprShared.dir + "/quickshell/shared/capture/"
+    readonly property string dir: HyprShared.home + "/studydesk/elifouts/hypr/quickshell/shared/capture/"
     function capture(kind, mode) {
         done()
         HyprShared.run("sleep 0.35; '" + dir + (kind === "share" ? "share.sh' pick " : "capture.sh' " + kind + " ") + mode)

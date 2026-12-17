@@ -27,7 +27,15 @@ Singleton {
     }
     readonly property bool ownMotion: utility("animations") === "true"
     property bool clock24Default: false
-    readonly property bool h24: utility("clock24", String(clock24Default)) === "true"
+    property int clockFile: -1
+    readonly property bool h24: clockFile >= 0 ? clockFile === 0 : utility("clock24", String(clock24Default)) === "true"
+    FileView {
+        path: Quickshell.env("HOME") + "/studydesk/state/clock12"
+        watchChanges: true
+        onLoaded: root.clockFile = text().trim() === "1" ? 1 : 0
+        onFileChanged: reload()
+        onLoadFailed: root.clockFile = -1
+    }
     readonly property real shellOpacity: parseFloat(utility("opacity", "1"))
     property real osdFill: 0.45
     function surface(a) { return Math.min(1, a * shellOpacity) }

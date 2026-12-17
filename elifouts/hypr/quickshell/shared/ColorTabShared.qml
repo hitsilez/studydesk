@@ -8,7 +8,7 @@ Item {
     signal done()
     function pick() {
         done()
-        HyprShared.run("sleep 0.3; ~/.config/waybar/scripts/colorpicker.sh")
+        HyprShared.run("sleep 0.3; ~/studydesk/elifouts/colorpicker.sh")
     }
 
     WatchedShared {
