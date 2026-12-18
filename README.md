@@ -53,3 +53,15 @@ Settings, Bluetooth has a switch to make the laptop visible to other devices. Th
 ## Credits
 
 The Space top bar in `elifouts/` comes from [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles). It is copied with small changes so it works in studydesk: helper paths point to the Space folder, the capture and colour picker scripts are found inside studydesk, and the clock follows the 12/24-hour switch in Settings. Thanks to elifouts for publishing it.
+
+## Goals
+
+Press SUPER + SHIFT + N to open the goals panel under the top bar, and press it again (or Escape) to close it.
+
+- Write a goal in the box at the bottom and press Enter. Type a number in the min box first to give the goal a countdown timer.
+- Click the square box to tick a goal as done. The x deletes it.
+- A goal with a timer has play and reset buttons. The time turns yellow and blinks with 20 seconds left, and you get a notification when it runs out.
+- Click the arrow next to a goal to add steps under it. Each step can be ticked and has its own stopwatch that counts the time you spend on it.
+- The stopwatch at the top of the panel times the whole session.
+
+Your goals are saved in `state/goals.json`, which is not uploaded to GitHub.
