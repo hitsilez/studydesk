@@ -466,6 +466,7 @@ studydesk_bind("SUPER + F6", hl.dsp.exec_cmd(osd_cmd .. "bri-up"), { locked = tr
 
 -- studydesk: power menu on SUPER + Escape
 studydesk_bind("SUPER + Escape", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call power toggle"))
+studydesk_bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("qs ipc -p $HOME/studydesk/quickshell call goals toggle"))
 
 -- studydesk: lock screen on SUPER + L
 studydesk_bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))

@@ -23,6 +23,9 @@ ShellRoot {
     property bool launcherOpen: false
     Launcher { open: root.launcherOpen; onCloseRequested: root.launcherOpen = false }
     IpcHandler { target: "launcher"; function toggle() { root.launcherOpen = !root.launcherOpen } }
+    property bool goalsOpen: false
+    GoalsPanel { open: root.goalsOpen; onCloseRequested: root.goalsOpen = false }
+    IpcHandler { target: "goals"; function toggle() { root.goalsOpen = !root.goalsOpen } }
 
     IpcHandler {
         target: "settings"
