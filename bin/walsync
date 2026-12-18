@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Writes the studydesk theme colours in the format the elifouts bar reads.
+css="$HOME/studydesk/waybar/colors.css"
+out="$HOME/.cache/wal/colors.json"
+get() { grep -m1 -E "@define-color[[:space:]]+$1[[:space:]]" "$css" | grep -o '#[0-9a-fA-F]\{6\}'; }
+bg=$(get bg); surface=$(get surface); fg=$(get fg); muted=$(get muted)
+accent=$(get accent); warn=$(get warn); alert=$(get alert)
+[ -n "$bg" ] && [ -n "$fg" ] && [ -n "$accent" ] || exit 0
+mkdir -p "$(dirname "$out")"
+cat > "$out" << JSON
+{
+  "wallpaper": "",
+  "alpha": "100",
+  "special": { "background": "$bg", "foreground": "$fg", "cursor": "$accent" },
+  "colors": {
+    "color0": "$bg", "color1": "$alert", "color2": "$accent", "color3": "$warn",
+    "color4": "$accent", "color5": "$accent", "color6": "$accent", "color7": "$fg",
+    "color8": "$surface", "color9": "$accent", "color10": "$accent", "color11": "$warn",
+    "color12": "$accent", "color13": "$accent", "color14": "$accent", "color15": "$fg"
+  }
+}
+JSON

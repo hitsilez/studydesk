@@ -32,6 +32,7 @@ Singleton {
         if (map.accent) root.accent = map.accent
         if (map.warn) root.warn = map.warn
         if (map.alert) root.alert = map.alert
+        walsync.running = true
     }
 
     FileView {
@@ -41,5 +42,6 @@ Singleton {
         onLoaded: root.apply(text())
         onFileChanged: reload()
     }
+    Process { id: walsync; command: [Quickshell.env("HOME") + "/studydesk/bin/walsync"] }
     IpcHandler { target: "colors"; function reload() { root.reload() } }
 }
