@@ -12,9 +12,10 @@ ShellRoot {
     property bool dragged: false
     property real px: 0
     property real py: 0
-    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "time", "apps", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
     BarSwitch {}
+    NightLight {}
     property bool powerOpen: false
     PowerMenu { open: root.powerOpen; onCloseRequested: root.powerOpen = false }
     IpcHandler { target: "power"; function toggle() { root.powerOpen = !root.powerOpen } }
@@ -172,6 +173,13 @@ ShellRoot {
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "topbar"
+                            keyboardActive: root.contentMode
+                        }
+
+                        NightLightPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "nightlight"
                             keyboardActive: root.contentMode
                         }
 

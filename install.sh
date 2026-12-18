@@ -8,7 +8,7 @@ if [ "$S" != "$HOME/studydesk" ]; then
   exit 1
 fi
 
-PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm scrcpy zathura zathura-pdf-mupdf mousepad lm_sensors"
+PKGS="hyprland kitty chromium mpv quickshell qt6-wayland hyprlock hypridle swaybg imagemagick grim slurp wl-clipboard libnotify brightnessctl playerctl ttf-jetbrains-mono-nerd git github-cli networkmanager bluez bluez-utils wireplumber upower xdg-utils less polkit wofi dolphin sddm scrcpy zathura zathura-pdf-mupdf mousepad lm_sensors hyprsunset"
 bash "$S/bin/banner" || true
 echo "==> Installing packages"
 ok=0

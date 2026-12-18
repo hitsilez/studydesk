@@ -10,7 +10,7 @@ Rectangle {
     color: "transparent"
     implicitWidth: 200
 
-    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "time", "apps", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys"]
     readonly property var groups: [
         { title: "CONNECTIONS", items: [
             { key: "wifi", label: "Wi-Fi" },
@@ -20,7 +20,8 @@ Rectangle {
             { key: "themes", label: "Themes" },
             { key: "wallpapers", label: "Wallpapers" },
             { key: "palettes", label: "Colour palettes" },
-            { key: "topbar", label: "Top bar" } ] },
+            { key: "topbar", label: "Top bar" },
+            { key: "nightlight", label: "Night light" } ] },
         { title: "SYSTEM", items: [
             { key: "time", label: "Time and date" },
             { key: "apps", label: "Default apps" },

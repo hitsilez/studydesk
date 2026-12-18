@@ -30,3 +30,5 @@ SpacePill 1.0 SpacePill.qml
 SpaceWorkspaces 1.0 SpaceWorkspaces.qml
 TopBarPage 1.0 TopBarPage.qml
 GoalsPanel 1.0 GoalsPanel.qml
+NightLight 1.0 NightLight.qml
+NightLightPage 1.0 NightLightPage.qml
