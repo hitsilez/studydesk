@@ -38,6 +38,8 @@ echo "==> Preparing state and theme"
 chmod +x "$S"/bin/* "$S"/install.sh
 mkdir -p "$S/state" "$HOME/Pictures/Screenshots"
 mkdir -p "$HOME/Notes"
+mkdir -p "$S"/wallpapers/{aura,black,light,entertainment}
+[ -e "$HOME/Pictures/Wallpapers" ] || ln -s "$S/wallpapers" "$HOME/Pictures/Wallpapers"
 xdg-mime default org.pwmt.zathura.desktop application/pdf || true
 xdg-mime default org.xfce.mousepad.desktop text/plain || true
 [ -f "$S/state/theme" ] || echo aura > "$S/state/theme"
