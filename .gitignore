@@ -13,3 +13,7 @@ config/saved-colors.conf
 # Our own safety backups
 *.before-*
 *.studydesk-backup-*
+
+# Downloaded wallpapers stay on this laptop (they are big)
+wallpapers/*/*
+!wallpapers/*/.gitkeep
