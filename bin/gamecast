@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Opens the phone in a clean window for gameplay recording.
+conf="$HOME/studydesk/state/recording.conf"
+quality=720; fps=30; touches=1; audio=1
+[ -f "$conf" ] && . "$conf"
+if ! adb devices | grep -q "device$"; then
+  notify-send "Phone view" "No phone found. Plug it in and allow USB debugging."
+  exit 1
+fi
+case "$quality" in 480) size=854; rate=2M ;; *) size=1280; rate=4M ;; esac
+case "$fps" in 60) ;; *) fps=30 ;; esac
+args=(--max-size "$size" --max-fps "$fps" --video-bit-rate "$rate" --window-title "Phone" --window-borderless --stay-awake)
+[ "$touches" = "1" ] && args+=(--show-touches)
+[ "$audio" = "0" ] && args+=(--no-audio)
+exec scrcpy "${args[@]}"

@@ -10,12 +10,13 @@ Rectangle {
     color: "transparent"
     implicitWidth: 200
 
-    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys", "newkey"]
     readonly property var groups: [
         { title: "CONNECTIONS", items: [
             { key: "wifi", label: "Wi-Fi" },
             { key: "bluetooth", label: "Bluetooth" },
-            { key: "phone", label: "Phone mirroring" } ] },
+            { key: "phone", label: "Phone mirroring" },
+            { key: "recording", label: "Recording" } ] },
         { title: "CUSTOMIZATION", items: [
             { key: "themes", label: "Themes" },
             { key: "wallpapers", label: "Wallpapers" },
@@ -23,9 +24,11 @@ Rectangle {
             { key: "topbar", label: "Top bar" },
             { key: "nightlight", label: "Night light" } ] },
         { title: "SYSTEM", items: [
-            { key: "time", label: "Time and date" },
+            { key: "time", label: "Time and date" } ] },
+        { title: "KEYBINDS", items: [
             { key: "apps", label: "Default apps" },
-            { key: "keys", label: "Keybinds" } ] }
+            { key: "keys", label: "Shortcuts" },
+            { key: "newkey", label: "New shortcut" } ] }
     ]
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Colors.fg, 0.35) }
@@ -76,10 +79,21 @@ Rectangle {
                         readonly property bool sel: bar.current === modelData.key
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
-                        color: "transparent"
+                        color: row.sel ? "transparent" : Qt.alpha(Colors.accent, rowArea.containsMouse ? (rowArea.pressed ? 0.18 : 0.09) : 0)
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        scale: rowArea.pressed ? 0.98 : 1
+                        Behavior on scale { NumberAnimation { duration: 80 } }
                         border.color: sel ? (bar.navFocus ? Colors.accent : Qt.alpha(Colors.accent, 0.45)) : "transparent"
                         border.width: 1
 
+                        Rectangle {
+                            x: 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 2
+                            height: (rowArea.containsMouse && !row.sel) ? parent.height - 8 : 0
+                            color: Colors.accent
+                            Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        }
                         Canvas {
                             anchors.fill: parent
                             anchors.margins: 1
@@ -105,22 +119,28 @@ Rectangle {
                             x: 8
                             anchors.verticalCenter: parent.verticalCenter
                             text: ("0" + (bar.order.indexOf(row.modelData.key) + 1)).slice(-2)
-                            color: row.sel ? Colors.accent : Colors.muted
+                            color: row.sel ? Colors.accent : (rowArea.containsMouse ? Colors.fg : Colors.muted)
+                            Behavior on color { ColorAnimation { duration: 120 } }
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10
                         }
 
                         Text {
-                            x: 30
+                            x: 30 + ((rowArea.containsMouse && !row.sel) ? 3 : 0)
+                            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.label
-                            color: row.sel ? Colors.accent : Colors.fg
+                            color: (row.sel || rowArea.containsMouse) ? Colors.accent : Colors.fg
+                            Behavior on color { ColorAnimation { duration: 120 } }
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 12
                         }
 
                         MouseArea {
                             anchors.fill: parent
+                            id: rowArea
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: bar.picked(row.modelData.key)
                         }
                     }

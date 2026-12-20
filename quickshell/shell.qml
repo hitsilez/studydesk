@@ -12,7 +12,7 @@ ShellRoot {
     property bool dragged: false
     property real px: 0
     property real py: 0
-    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys", "newkey"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
     BarSwitch {}
     NightLight {}
@@ -31,6 +31,7 @@ ShellRoot {
     IpcHandler {
         target: "settings"
         function toggle() { root.open = !root.open }
+        function page(name: string): void { root.page = name; root.open = true }
     }
 
     onOpenChanged: { if (open) { root.contentMode = false; Colors.reload() } }
@@ -66,7 +67,7 @@ ShellRoot {
         Rectangle {
             id: panel
             width: 720
-            height: 460
+            height: 600
             x: root.dragged ? root.px : Math.round((win.width - width) / 2)
             y: root.dragged ? root.py : Math.round((win.height - height) / 2)
             color: Colors.bg
@@ -180,6 +181,20 @@ ShellRoot {
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "nightlight"
+                            keyboardActive: root.contentMode
+                        }
+
+                        NewShortcutPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "newkey"
+                            keyboardActive: root.contentMode
+                        }
+
+                        RecordingPage {
+                            anchors.fill: parent
+                            anchors.margins: 24
+                            visible: root.page === "recording"
                             keyboardActive: root.contentMode
                         }
 

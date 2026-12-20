@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Draws a 1280x720 overlay: bottom banner with an adjustable window for the webcam.
+css="$HOME/studydesk/waybar/colors.css"
+rconf="$HOME/studydesk/state/recording.conf"
+oconf="$HOME/studydesk/state/overlay.conf"
+out="${1:-$HOME/Videos/stream-assets}"
+get() { grep -m1 -E "@define-color[[:space:]]+$1[[:space:]]" "$css" | grep -o '#[0-9a-fA-F]\{6\}'; }
+acc=$(get accent); bg=$(get bg); fg=$(get fg); mu=$(get muted)
+acc=${acc:-#f2f2f4}; bg=${bg:-#0f0f11}; fg=${fg:-#e8e8ea}; mu=${mu:-#6e6e76}
+name=$(printf '%s' "$USER" | tr a-z A-Z); game="eFootball"; handle=" "
+[ -f "$rconf" ] && . "$rconf"
+[ -f "$oconf" ] && . "$oconf"
+camw=${camw:-208}
+font=$(fc-match -f '%{file}' "JetBrainsMono Nerd Font:bold")
+W=1280; H=720; G=576
+camh=$((camw * 9 / 16)); cx=24; cy=$((H - 12 - camh)); tx=$((cx + camw + 34))
+grid=""
+for x in $(seq 0 32 $W); do grid="$grid line $x,$G $x,$H"; done
+for y in $(seq $((G+16)) 32 $H); do grid="$grid line 0,$y $W,$y"; done
+mkdir -p "$out"
+magick -size ${W}x${H} xc:none \
+  -fill "${bg}EB" -draw "rectangle 0,$G $W,$H" \
+  -stroke "${acc}30" -strokewidth 1 -draw "$grid" \
+  -stroke none -fill "$acc" -draw "rectangle 0,$G $W,$((G+3))" \
+  \( -size ${W}x${H} xc:none -fill white -draw "rectangle $cx,$cy $((cx+camw)),$((cy+camh))" \) -compose DstOut -composite \
+  -compose Over -fill none -stroke "$acc" -strokewidth 3 -draw "rectangle $((cx-4)),$((cy-4)) $((cx+camw+4)),$((cy+camh+4))" \
+  -stroke none -font "$font" -pointsize 54 -fill "$fg" -annotate +$tx+$((G+78)) "$name" \
+  -pointsize 20 -fill "$mu" -annotate +$((tx+2))+$((G+112)) "$handle" \
+  -pointsize 16 -fill "$mu" -annotate +1010+$((G+60)) "NOW PLAYING" \
+  -pointsize 28 -fill "$acc" -annotate +1010+$((G+96)) "$game" \
+  "$out/overlay.png"
+cat > "$out/overlay-guide.txt" << GUIDE
+OBS setup (canvas 1280x720: Settings > Video, Base and Output 1280x720)
+Sources from TOP to BOTTOM in the list:
+  1. Image: overlay.png            position 0,0 (it is 1280x720)
+  2. Video Capture Device: webcam  position X $cx, Y $cy, size $camw x $camh
+  3. Screen Capture (PipeWire): window "Phone"  position 0,0, size 1280 x 576
+Right-click a source > Transform > Edit Transform to type the numbers.
+GUIDE
+cat "$out/overlay-guide.txt"
