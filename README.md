@@ -65,3 +65,17 @@ Press SUPER + SHIFT + N to open the goals panel under the top bar, and press it 
 - The stopwatch at the top of the panel times the whole session.
 
 Your goals are saved in `state/goals.json`, which is not uploaded to GitHub.
+
+## Default apps
+
+The installer sets Chromium, mpv and Dolphin as the default browser, video player and file manager when none is chosen yet, so SUPER + B, SUPER + SHIFT + V and SUPER + E work straight away. Change them any time in Settings, Default apps.
+
+## Recording
+
+Settings, Recording turns your phone into a clean gameplay window for OBS.
+
+- START PHONE VIEW opens the phone with scrcpy in a borderless window called Phone. Choose the quality (480p or 720p), the frame rate (30 or 60), finger taps and phone sound first.
+- MAKE OVERLAYS draws overlay.png in ~/Videos/stream-assets: a bottom banner with your channel name, a tagline and a window for your webcam, in the current theme colours. Choose the camera size (small, medium or large) first. The texts come from state/overlay.conf (name="...", handle="...", game="...").
+- In OBS use 1280x720 at 30 fps and the FFmpeg VAAPI H.264 encoder (mkv). Add three sources, from top to bottom: the overlay image, your webcam, and a Screen Capture (PipeWire) of the Phone window. The exact positions are written in overlay-guide.txt.
+- If the capture goes blank, start the phone view again and reselect the window in the phone source properties. If that does not help, restart the helpers with: systemctl --user restart xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber
+- The page shows the CPU temperature while you record.

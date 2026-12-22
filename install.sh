@@ -42,6 +42,10 @@ mkdir -p "$S"/wallpapers/{aura,black,light,entertainment}
 [ -e "$HOME/Pictures/Wallpapers" ] || ln -s "$S/wallpapers" "$HOME/Pictures/Wallpapers"
 xdg-mime default org.pwmt.zathura.desktop application/pdf || true
 xdg-mime default org.xfce.mousepad.desktop text/plain || true
+for pair in "browser chromium.desktop" "video mpv.desktop" "files org.kde.dolphin.desktop"; do
+  r=${pair%% *}; a=${pair##* }
+  [ -n "$("$S/bin/defaultapps" get "$r" 2>/dev/null)" ] || "$S/bin/defaultapps" set "$r" "$a" || true
+done
 [ -f "$S/state/theme" ] || echo aura > "$S/state/theme"
 [ -f "$S/state/clock12" ] || echo 0 > "$S/state/clock12"
 ln -sf "$S/themes/$(cat "$S/state/theme")/colors.css" "$S/waybar/colors.css"
