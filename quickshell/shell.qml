@@ -12,7 +12,7 @@ ShellRoot {
     property bool dragged: false
     property real px: 0
     property real py: 0
-    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys", "newkey"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
     BarSwitch {}
     NightLight {}
@@ -184,12 +184,6 @@ ShellRoot {
                             keyboardActive: root.contentMode
                         }
 
-                        NewShortcutPage {
-                            anchors.fill: parent
-                            anchors.margins: 24
-                            visible: root.page === "newkey"
-                            keyboardActive: root.contentMode
-                        }
 
                         RecordingPage {
                             anchors.fill: parent
@@ -204,11 +198,6 @@ ShellRoot {
                             visible: root.page === "time"
                         }
 
-                        DefaultAppsPage {
-                            anchors.fill: parent
-                            anchors.margins: 24
-                            visible: root.page === "apps"
-                        }
 
                         PalettesPage {
                             anchors.fill: parent
@@ -217,7 +206,7 @@ ShellRoot {
                             keyboardActive: root.contentMode && root.page === "palettes"
                         }
 
-                        KeybindsPage {
+                        KeybindsHub {
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "keys"

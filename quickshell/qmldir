@@ -34,3 +34,4 @@ NightLight 1.0 NightLight.qml
 NightLightPage 1.0 NightLightPage.qml
 NewShortcutPage 1.0 NewShortcutPage.qml
 RecordingPage 1.0 RecordingPage.qml
+KeybindsHub 1.0 KeybindsHub.qml

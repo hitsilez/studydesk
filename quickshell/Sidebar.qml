@@ -10,7 +10,7 @@ Rectangle {
     color: "transparent"
     implicitWidth: 200
 
-    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "apps", "keys", "newkey"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
     readonly property var groups: [
         { title: "CONNECTIONS", items: [
             { key: "wifi", label: "Wi-Fi" },
@@ -24,11 +24,8 @@ Rectangle {
             { key: "topbar", label: "Top bar" },
             { key: "nightlight", label: "Night light" } ] },
         { title: "SYSTEM", items: [
-            { key: "time", label: "Time and date" } ] },
-        { title: "KEYBINDS", items: [
-            { key: "apps", label: "Default apps" },
-            { key: "keys", label: "Shortcuts" },
-            { key: "newkey", label: "New shortcut" } ] }
+            { key: "time", label: "Time and date" },
+            { key: "keys", label: "Keybinds" } ] }
     ]
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Colors.fg, 0.35) }
