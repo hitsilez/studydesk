@@ -14,7 +14,7 @@ PanelWindow {
     focusable: true
     exclusiveZone: 0
     implicitWidth: 320
-    implicitHeight: 262
+    implicitHeight: 298
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "studydesk-power"
@@ -29,7 +29,8 @@ PanelWindow {
         { key: "logout", label: "LOG OUT", cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"], danger: true },
         { key: "suspend", label: "SUSPEND", cmd: ["systemctl", "suspend"], danger: false },
         { key: "reboot", label: "RESTART", cmd: ["systemctl", "reboot"], danger: true },
-        { key: "poweroff", label: "SHUT DOWN", cmd: ["systemctl", "poweroff"], danger: true }
+        { key: "poweroff", label: "SHUT DOWN", cmd: ["systemctl", "poweroff"], danger: true },
+        { key: "reload", label: "RELOAD DESKTOP", cmd: ["sh", "-c", "hyprctl reload >/dev/null 2>&1; pkill -9 -x qs; sleep 0.3; setsid -f qs -p \"$HOME/studydesk/quickshell\" >/dev/null 2>&1"], danger: false }
     ]
     readonly property var pending: items.find(x => x.key === confirm)
 
@@ -138,6 +139,7 @@ PanelWindow {
                         MouseArea {
                             anchors.fill: parent
                             hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onEntered: win.sel = row.index
                             onClicked: { win.sel = row.index; win.activate() }
                         }
