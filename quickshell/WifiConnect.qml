@@ -135,21 +135,27 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 56
             Layout.preferredHeight: 24
-            color: "transparent"
+            color: showArea.containsMouse ? Qt.alpha(Colors.accent, showArea.pressed ? 0.18 : 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
+            scale: showArea.pressed ? 0.97 : 1
+            Behavior on scale { NumberAnimation { duration: 80 } }
             border.width: 1
             border.color: Colors.accent
             Text { anchors.centerIn: parent; text: c.showPass ? "HIDE" : "SHOW"; color: Colors.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
-            MouseArea { anchors.fill: parent; onClicked: c.showPass = !c.showPass }
+            MouseArea { id: showArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.showPass = !c.showPass }
         }
 
         Rectangle {
             Layout.preferredWidth: 76
             Layout.preferredHeight: 24
-            color: "transparent"
+            color: connArea.containsMouse ? Qt.alpha(Colors.accent, connArea.pressed ? 0.18 : 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
+            scale: connArea.pressed ? 0.97 : 1
+            Behavior on scale { NumberAnimation { duration: 80 } }
             border.width: 1
             border.color: Colors.accent
             Text { anchors.centerIn: parent; text: "CONNECT"; color: Colors.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
-            MouseArea { anchors.fill: parent; onClicked: c.submit() }
+            MouseArea { id: connArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.submit() }
         }
     }
 }

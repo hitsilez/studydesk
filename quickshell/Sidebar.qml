@@ -10,13 +10,12 @@ Rectangle {
     color: "transparent"
     implicitWidth: 200
 
-    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
     readonly property var groups: [
         { title: "CONNECTIONS", items: [
             { key: "wifi", label: "Wi-Fi" },
             { key: "bluetooth", label: "Bluetooth" },
-            { key: "phone", label: "Phone mirroring" },
-            { key: "recording", label: "Recording" } ] },
+            { key: "phone", label: "Phone & Rec" } ] },
         { title: "CUSTOMIZATION", items: [
             { key: "themes", label: "Themes" },
             { key: "wallpapers", label: "Wallpapers" },

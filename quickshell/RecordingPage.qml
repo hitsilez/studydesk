@@ -26,11 +26,30 @@ ColumnLayout {
         signal clicked()
         Layout.preferredWidth: 84
         Layout.preferredHeight: 26
-        color: on ? Qt.alpha(Colors.accent, 0.12) : (ma.containsMouse ? Qt.alpha(Colors.accent, 0.06) : "transparent")
-        border.width: 1
-        border.color: on ? Colors.accent : (ma.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.4))
+        color: on ? Qt.alpha(Colors.accent, 0.12) : (ma.containsMouse ? Qt.alpha(Colors.accent, ma.pressed ? 0.16 : 0.06) : "transparent")
         Behavior on color { ColorAnimation { duration: 100 } }
-        Text { anchors.centerIn: parent; text: ch.label; color: ch.on ? Colors.accent : Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+        scale: ma.pressed ? 0.97 : 1
+        Behavior on scale { NumberAnimation { duration: 80 } }
+        border.width: 1
+        border.color: on ? Colors.accent : (ma.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.4))
+        Rectangle {
+            x: 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 2
+            height: (ma.containsMouse && !ch.on) ? parent.height - 8 : 0
+            color: Colors.accent
+            Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            x: Math.round((parent.width - width) / 2) + ((ma.containsMouse && !ch.on) ? 3 : 0)
+            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            text: ch.label
+            color: (ch.on || ma.containsMouse) ? Colors.accent : Colors.fg
+            Behavior on color { ColorAnimation { duration: 100 } }
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 10
+        }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.clicked() }
     }
 

@@ -72,17 +72,32 @@ ColumnLayout {
 
                 width: content.implicitWidth + 24
                 height: 28
-                color: "transparent"
+                color: on ? Qt.alpha(Colors.accent, 0.12) : (area.containsMouse ? Qt.alpha(Colors.accent, area.pressed ? 0.16 : 0.06) : "transparent")
+                Behavior on color { ColorAnimation { duration: 100 } }
+                scale: area.pressed ? 0.97 : 1
+                Behavior on scale { NumberAnimation { duration: 80 } }
                 border.width: 1
-                border.color: on ? Colors.accent : (area.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.35))
+                border.color: on ? Colors.accent : (area.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.35))
+
+                Rectangle {
+                    x: 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 2
+                    height: (area.containsMouse && !box.on) ? parent.height - 8 : 0
+                    color: Colors.accent
+                    Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                }
 
                 Row {
                     id: content
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Math.round((parent.width - width) / 2) + ((area.containsMouse && !box.on) ? 2 : 0)
+                    Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     spacing: 8
                     Text {
                         text: box.modelData.name
-                        color: box.on ? Colors.accent : Colors.fg
+                        color: (box.on || area.containsMouse) ? Colors.accent : Colors.fg
+                        Behavior on color { ColorAnimation { duration: 100 } }
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                     }
@@ -100,6 +115,7 @@ ColumnLayout {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         setProc.command = [ch.tool, "set", ch.category, box.modelData.id]
                         setProc.running = true

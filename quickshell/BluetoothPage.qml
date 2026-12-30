@@ -106,12 +106,16 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 46
             Layout.preferredHeight: 20
-            color: "transparent"
+            color: radioArea.containsMouse ? Qt.alpha(Colors.accent, 0.1) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
             border.width: 1
-            border.color: page.powered ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
-            Rectangle { x: page.powered ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.powered ? Colors.accent : Colors.muted }
+            border.color: (page.powered || radioArea.containsMouse) ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle { x: page.powered ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.powered ? Colors.accent : Colors.muted; Behavior on x { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } } }
             MouseArea {
+                id: radioArea
                 anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 onClicked: { powerSet.command = ["bluetoothctl", "power", page.powered ? "off" : "on"]; powerSet.running = true }
             }
         }
@@ -126,12 +130,32 @@ ColumnLayout {
 
         Rectangle {
             Layout.preferredWidth: 68
-            Layout.preferredHeight: 20
-            color: "transparent"
+            Layout.preferredHeight: 22
+            color: (page.scanning || scanArea.containsMouse) ? Qt.alpha(Colors.accent, scanArea.pressed ? 0.16 : 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
+            scale: scanArea.pressed ? 0.97 : 1
+            Behavior on scale { NumberAnimation { duration: 80 } }
             border.width: 1
             border.color: scanArea.containsMouse || page.scanning ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
-            Text { anchors.centerIn: parent; text: page.scanning ? "SCANNING" : "SCAN"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
-            MouseArea { id: scanArea; anchors.fill: parent; hoverEnabled: true; onClicked: { if (page.powered && !scanProc.running) scanProc.running = true } }
+            Rectangle {
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: (scanArea.containsMouse && !page.scanning) ? parent.height - 8 : 0
+                color: Colors.accent
+                Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round((parent.width - width) / 2) + ((scanArea.containsMouse && !page.scanning) ? 2 : 0)
+                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                text: page.scanning ? "SCANNING" : "SCAN"
+                color: (scanArea.containsMouse || page.scanning) ? Colors.accent : Colors.fg
+                Behavior on color { ColorAnimation { duration: 100 } }
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10
+            }
+            MouseArea { id: scanArea; anchors.fill: parent; hoverEnabled: true; cursorShape: page.powered ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { if (page.powered && !scanProc.running) scanProc.running = true } }
         }
     }
 
@@ -142,11 +166,12 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 46
             Layout.preferredHeight: 20
-            color: "transparent"
+            color: discArea.containsMouse ? Qt.alpha(Colors.accent, 0.1) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
             border.width: 1
-            border.color: page.discoverable ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
-            Rectangle { x: page.discoverable ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.discoverable ? Colors.accent : Colors.muted }
-            MouseArea { anchors.fill: parent; onClicked: page.setDiscoverable(!page.discoverable) }
+            border.color: (page.discoverable || discArea.containsMouse) ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle { x: page.discoverable ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.discoverable ? Colors.accent : Colors.muted; Behavior on x { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } } }
+            MouseArea { id: discArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.setDiscoverable(!page.discoverable) }
         }
         Text { text: page.discoverable ? "ON" : "OFF"; color: page.discoverable ? Colors.accent : Colors.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; Layout.preferredWidth: 24 }
     }
@@ -176,6 +201,7 @@ ColumnLayout {
     }
 
     ListView {
+        id: deviceList
         Layout.fillWidth: true
         Layout.fillHeight: true
         focus: page.visible && page.keyboardActive && page.powered
@@ -213,17 +239,29 @@ ColumnLayout {
             required property int index
             width: ListView.view.width
             height: 32
-            color: ListView.isCurrentItem ? Qt.alpha(Colors.accent, 0.08) : "transparent"
+            color: ListView.isCurrentItem ? Qt.alpha(Colors.accent, 0.10) : (rowArea.containsMouse ? Qt.alpha(Colors.accent, rowArea.pressed ? 0.14 : 0.06) : "transparent")
+            Behavior on color { ColorAnimation { duration: 100 } }
             border.width: 1
-            border.color: (modelData.connected || ListView.isCurrentItem) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+            border.color: (modelData.connected || ListView.isCurrentItem) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.3))
+
+            Rectangle {
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: (rowArea.containsMouse && !row.modelData.connected) ? parent.height - 10 : 0
+                color: Colors.accent
+                Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            }
 
             Text {
-                x: 10
+                x: 10 + ((rowArea.containsMouse && !row.modelData.connected) ? 3 : 0)
+                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 120
                 elide: Text.ElideRight
                 text: row.modelData.name
-                color: row.modelData.connected ? Colors.accent : Colors.fg
+                color: (row.modelData.connected || rowArea.containsMouse) ? Colors.accent : Colors.fg
+                Behavior on color { ColorAnimation { duration: 100 } }
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
             }
@@ -242,8 +280,9 @@ ColumnLayout {
                 id: rowArea
                 anchors.fill: parent
                 hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    ListView.view.currentIndex = row.index
+                    deviceList.currentIndex = row.index
                     page.act(row.modelData.mac, row.modelData.name, row.modelData.paired, row.modelData.connected)
                 }
             }

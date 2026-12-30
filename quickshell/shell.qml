@@ -12,7 +12,7 @@ ShellRoot {
     property bool dragged: false
     property real px: 0
     property real py: 0
-    readonly property var order: ["wifi", "bluetooth", "phone", "recording", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
+    readonly property var order: ["wifi", "bluetooth", "phone", "themes", "wallpapers", "palettes", "topbar", "nightlight", "time", "keys"]
     function step(d) { const i = order.indexOf(page); page = order[Math.max(0, Math.min(order.length - 1, i + d))] }
     BarSwitch {}
     NightLight {}
@@ -31,7 +31,11 @@ ShellRoot {
     IpcHandler {
         target: "settings"
         function toggle() { root.open = !root.open }
-        function page(name: string): void { root.page = name; root.open = true }
+        function page(name: string): void {
+            if (name === "recording") { root.page = "phone"; phoneHub.tab = "recording" }
+            else { root.page = name }
+            root.open = true
+        }
     }
 
     onOpenChanged: { if (open) { root.contentMode = false; Colors.reload() } }
@@ -46,7 +50,9 @@ ShellRoot {
 
     PanelWindow {
         id: win
-        visible: root.open
+        property real slide: root.open ? 1 : 0
+        Behavior on slide { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        visible: root.open || slide > 0.001
         color: "transparent"
         focusable: true
         exclusiveZone: 0
@@ -67,9 +73,10 @@ ShellRoot {
         Rectangle {
             id: panel
             width: 720
-            height: 600
-            x: root.dragged ? root.px : Math.round((win.width - width) / 2)
-            y: root.dragged ? root.py : Math.round((win.height - height) / 2)
+            height: win.height - 20
+            x: (root.dragged ? root.px : 10) - (1 - win.slide) * (width + 40)
+            opacity: win.slide
+            y: root.dragged ? root.py : 10
             color: Colors.bg
             radius: 2
             border.color: Colors.surface
@@ -163,11 +170,12 @@ ShellRoot {
                             keyboardActive: root.contentMode
                         }
 
-                        PhonePage {
+                        PhoneHub {
+                            id: phoneHub
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "phone"
-                            keyboardActive: root.contentMode
+                            keyboardActive: root.contentMode && root.page === "phone"
                         }
 
                         TopBarPage {
@@ -185,17 +193,11 @@ ShellRoot {
                         }
 
 
-                        RecordingPage {
-                            anchors.fill: parent
-                            anchors.margins: 24
-                            visible: root.page === "recording"
-                            keyboardActive: root.contentMode
-                        }
-
                         TimePage {
                             anchors.fill: parent
                             anchors.margins: 24
                             visible: root.page === "time"
+                            keyboardActive: root.contentMode && root.page === "time"
                         }
 
 
@@ -229,7 +231,7 @@ ShellRoot {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: root.page !== "themes" && root.page !== "wallpapers" && root.page !== "wifi" && root.page !== "bluetooth" && root.page !== "apps" && root.page !== "time" && root.page !== "palettes" && root.page !== "keys"
+                            visible: root.order.indexOf(root.page) < 0
                             text: "Coming soon"
                             color: Colors.muted
                             font.pixelSize: 14

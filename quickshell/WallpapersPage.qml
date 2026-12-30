@@ -124,9 +124,12 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96
-                color: page.keyboardActive && page.navIndex === index ? Qt.alpha(Colors.accent, 0.10) : "transparent"
+                color: (page.keyboardActive && page.navIndex === index) || chosen ? Qt.alpha(Colors.accent, 0.10) : (hover.containsMouse ? Qt.alpha(Colors.accent, hover.pressed ? 0.14 : 0.06) : "transparent")
+                Behavior on color { ColorAnimation { duration: 100 } }
+                scale: hover.pressed ? 0.99 : 1
+                Behavior on scale { NumberAnimation { duration: 80 } }
                 border.width: 1
-                border.color: (page.keyboardActive && page.navIndex === index) || chosen ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+                border.color: (page.keyboardActive && page.navIndex === index) || chosen ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
                 Image {
                     x: 5
@@ -140,12 +143,14 @@ ColumnLayout {
                 }
 
                 Text {
-                    x: 6
+                    x: 6 + ((hover.containsMouse && !card.chosen) ? 3 : 0)
+                    Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     y: parent.height - 18
                     width: parent.width - 62
                     elide: Text.ElideRight
                     text: card.modelData.replace(/\.[^.]+$/, "").toUpperCase()
-                    color: card.chosen ? Colors.accent : Colors.fg
+                    color: (card.chosen || hover.containsMouse) ? Colors.accent : Colors.fg
+                    Behavior on color { ColorAnimation { duration: 100 } }
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 9
                 }
@@ -165,6 +170,7 @@ ColumnLayout {
                     id: hover
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         page.navIndex = index
                         page.activateWallpaper(index)

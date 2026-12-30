@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 ColumnLayout {
     id: page
@@ -13,6 +14,15 @@ ColumnLayout {
         { key: "entertainment", name: "Entertainment", bg: "#1a0b1f", fg: "#fbeee6", accent: "#ff7b3d" }
     ]
     property bool keyboardActive: false
+    property string activeTheme: ""
+
+    FileView {
+        path: Quickshell.env("HOME") + "/studydesk/state/theme"
+        watchChanges: true
+        onLoaded: page.activeTheme = text().trim()
+        onFileChanged: reload()
+        onLoadFailed: page.activeTheme = "aura"
+    }
     property int navIndex: 0
 
     function activateTheme(index) {
@@ -59,13 +69,16 @@ ColumnLayout {
                 id: card
                 required property var modelData
                 required property int index
-                readonly property bool active: Colors.accent.toString().toLowerCase() === modelData.accent.toLowerCase()
+                readonly property bool active: page.activeTheme === modelData.key
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 112
                 border.width: 1
-                color: page.keyboardActive && page.navIndex === index ? Qt.alpha(Colors.accent, 0.10) : "transparent"
-                border.color: (page.keyboardActive && page.navIndex === index) || active ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+                color: (page.keyboardActive && page.navIndex === index) || active ? Qt.alpha(Colors.accent, 0.10) : (hover.containsMouse ? Qt.alpha(Colors.accent, hover.pressed ? 0.14 : 0.06) : "transparent")
+                Behavior on color { ColorAnimation { duration: 100 } }
+                scale: hover.pressed ? 0.99 : 1
+                Behavior on scale { NumberAnimation { duration: 80 } }
+                border.color: (page.keyboardActive && page.navIndex === index) || active ? Colors.accent : (hover.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.3))
 
                 Rectangle {
                     x: 8
@@ -88,10 +101,12 @@ ColumnLayout {
                 }
 
                 Text {
-                    x: 8
+                    x: 8 + ((hover.containsMouse && !card.active) ? 3 : 0)
+                    Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     y: parent.height - 22
                     text: ("0" + (card.index + 1)) + "  " + card.modelData.name.toUpperCase()
-                    color: card.active ? Colors.accent : Colors.fg
+                    color: (card.active || hover.containsMouse) ? Colors.accent : Colors.fg
+                    Behavior on color { ColorAnimation { duration: 100 } }
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 11
                     font.bold: card.active
@@ -112,6 +127,7 @@ ColumnLayout {
                     id: hover
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         page.navIndex = index
                         page.activateTheme(index)

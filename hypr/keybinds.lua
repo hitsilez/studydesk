@@ -2,3 +2,5 @@
 hl.bind([==[SUPER + SHIFT + V]==], hl.dsp.exec_cmd([==[/home/tsilez/studydesk/bin/open-default video]==]))
 hl.bind([==[SUPER + B]==], hl.dsp.exec_cmd([==[/home/tsilez/studydesk/bin/open-default browser]==]))
 hl.bind([==[SUPER + E]==], hl.dsp.exec_cmd([==[/home/tsilez/studydesk/bin/open-default files]==]))
+hl.bind([==[SUPER + ALT + W]==], hl.dsp.exec_cmd([==[qs ipc -p $HOME/studydesk/quickshell call settings page wifi]==]))
+hl.bind([==[SUPER + SHIFT + M]==], hl.dsp.exec_cmd([==[/home/tsilez/studydesk/bin/open-default music]==]))

@@ -80,13 +80,17 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 46
             Layout.preferredHeight: 20
-            color: "transparent"
+            color: radioArea.containsMouse ? Qt.alpha(Colors.accent, 0.1) : "transparent"
+            Behavior on color { ColorAnimation { duration: 100 } }
             border.width: 1
-            border.color: page.keyboardActive && page.navIndex === 0 ? Colors.accent : (page.radio ? Colors.accent : Qt.alpha(Colors.fg, 0.5))
-            Rectangle { x: page.radio ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.radio ? Colors.accent : Colors.muted }
+            border.color: (page.keyboardActive && page.navIndex === 0) || radioArea.containsMouse || page.radio ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle { x: page.radio ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; color: page.radio ? Colors.accent : Colors.muted; Behavior on x { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } } }
             MouseArea {
+                id: radioArea
                 anchors.fill: parent
-                onClicked: { radioSet.command = ["nmcli", "radio", "wifi", page.radio ? "off" : "on"]; radioSet.running = true }
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { page.navIndex = 0; radioSet.command = ["nmcli", "radio", "wifi", page.radio ? "off" : "on"]; radioSet.running = true }
             }
         }
 
@@ -99,13 +103,34 @@ ColumnLayout {
         }
 
         Rectangle {
+            readonly property bool ksel: page.keyboardActive && page.navIndex === 1
             Layout.preferredWidth: 68
-            Layout.preferredHeight: 20
-            color: "transparent"
+            Layout.preferredHeight: 22
+            color: rescanArea.containsMouse ? Qt.alpha(Colors.accent, rescanArea.pressed ? 0.16 : 0.08) : (ksel ? Qt.alpha(Colors.accent, 0.08) : "transparent")
+            Behavior on color { ColorAnimation { duration: 100 } }
+            scale: rescanArea.pressed ? 0.97 : 1
+            Behavior on scale { NumberAnimation { duration: 80 } }
             border.width: 1
-            border.color: (page.keyboardActive && page.navIndex === 1) || rescanArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
-            Text { anchors.centerIn: parent; text: "RESCAN"; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
-            MouseArea { id: rescanArea; anchors.fill: parent; hoverEnabled: true; onClicked: rescanProc.running = true }
+            border.color: ksel || rescanArea.containsMouse ? Colors.accent : Qt.alpha(Colors.fg, 0.5)
+            Rectangle {
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: rescanArea.containsMouse ? parent.height - 8 : 0
+                color: Colors.accent
+                Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round((parent.width - width) / 2) + (rescanArea.containsMouse ? 2 : 0)
+                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                text: "RESCAN"
+                color: (rescanArea.containsMouse || parent.ksel) ? Colors.accent : Colors.fg
+                Behavior on color { ColorAnimation { duration: 100 } }
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10
+            }
+            MouseArea { id: rescanArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { page.navIndex = 1; rescanProc.running = true } }
         }
     }
 
@@ -179,9 +204,19 @@ ColumnLayout {
             required property int index
             width: ListView.view.width
             height: 32
-            color: page.navIndex >= 2 && ListView.isCurrentItem ? Qt.alpha(Colors.accent, 0.08) : "transparent"
+            color: (page.navIndex >= 2 && ListView.isCurrentItem) ? Qt.alpha(Colors.accent, 0.10) : (rowArea.containsMouse ? Qt.alpha(Colors.accent, rowArea.pressed ? 0.14 : 0.06) : "transparent")
+            Behavior on color { ColorAnimation { duration: 100 } }
             border.width: 1
-            border.color: (modelData.active || (page.navIndex >= 2 && ListView.isCurrentItem)) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.fg, 0.7) : Qt.alpha(Colors.fg, 0.3))
+            border.color: (modelData.active || (page.navIndex >= 2 && ListView.isCurrentItem)) ? Colors.accent : (rowArea.containsMouse ? Qt.alpha(Colors.accent, 0.7) : Qt.alpha(Colors.fg, 0.3))
+
+            Rectangle {
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: (rowArea.containsMouse && !row.modelData.active) ? parent.height - 10 : 0
+                color: Colors.accent
+                Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            }
 
             Repeater {
                 model: 4
@@ -199,12 +234,14 @@ ColumnLayout {
             }
 
             Text {
-                x: 44
+                x: 44 + ((rowArea.containsMouse && !row.modelData.active) ? 3 : 0)
+                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 170
                 elide: Text.ElideRight
                 text: row.modelData.ssid
-                color: row.modelData.active ? Colors.accent : Colors.fg
+                color: (row.modelData.active || rowArea.containsMouse) ? Colors.accent : Colors.fg
+                Behavior on color { ColorAnimation { duration: 100 } }
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
             }
@@ -235,7 +272,9 @@ ColumnLayout {
                 id: rowArea
                 anchors.fill: parent
                 hoverEnabled: true
+                cursorShape: row.modelData.active ? Qt.ArrowCursor : Qt.PointingHandCursor
                 onClicked: {
+                    page.navIndex = row.index + 2
                     networkList.currentIndex = row.index
                     connector.begin(row.modelData.ssid, row.modelData.secure, row.modelData.active)
                 }
@@ -248,11 +287,12 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 56
                 height: 18
-                color: "transparent"
+                color: forgetArea.containsMouse ? Qt.alpha(Colors.alert, 0.14) : "transparent"
+                Behavior on color { ColorAnimation { duration: 100 } }
                 border.width: 1
                 border.color: forgetArea.containsMouse ? Colors.alert : Qt.alpha(Colors.fg, 0.5)
                 Text { anchors.centerIn: parent; text: "FORGET"; color: forgetArea.containsMouse ? Colors.alert : Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9 }
-                MouseArea { id: forgetArea; anchors.fill: parent; hoverEnabled: true; onClicked: connector.forget(row.modelData.ssid) }
+                MouseArea { id: forgetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: connector.forget(row.modelData.ssid) }
             }
         }
     }
