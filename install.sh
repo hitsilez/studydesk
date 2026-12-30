@@ -38,6 +38,19 @@ echo "==> Preparing state and theme"
 chmod +x "$S"/bin/* "$S"/install.sh
 mkdir -p "$S/state" "$HOME/Pictures/Screenshots"
 mkdir -p "$HOME/Notes"
+echo "==> Downloading wallpapers"
+if [ -d "$S/wallpapers/.git" ]; then
+  git -C "$S/wallpapers" -c http.version=HTTP/1.1 pull --ff-only || true
+else
+  rm -rf "$S/wallpapers.tmp"
+  if git -c http.version=HTTP/1.1 clone --depth 1 https://github.com/hitsilez/studydesk-wallpapers.git "$S/wallpapers.tmp"; then
+    mkdir -p "$S/wallpapers"
+    cp -a "$S/wallpapers.tmp/." "$S/wallpapers/"
+    rm -rf "$S/wallpapers.tmp"
+  else
+    echo "    warning: wallpaper download failed; continuing without extra wallpapers"
+  fi
+fi
 mkdir -p "$S"/wallpapers/{aura,black,light,entertainment}
 [ -e "$HOME/Pictures/Wallpapers" ] || ln -s "$S/wallpapers" "$HOME/Pictures/Wallpapers"
 xdg-mime default org.pwmt.zathura.desktop application/pdf || true
