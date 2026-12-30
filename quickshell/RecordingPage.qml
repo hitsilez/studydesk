@@ -15,6 +15,7 @@ ColumnLayout {
     property int camw: 288
     property string temp: ""
     property string message: ""
+    property bool keepAwake: false
     readonly property string home: Quickshell.env("HOME")
     readonly property string conf: home + "/studydesk/state/recording.conf"
     readonly property real tnum: parseFloat(temp)
@@ -93,11 +94,26 @@ ColumnLayout {
     }
 
     Process {
+        id: idleCheck
+        command: ["sh", "-c", "pgrep -x hypridle >/dev/null && echo 0 || echo 1"]
+        stdout: SplitParser { onRead: data => page.keepAwake = data.trim() === "1" }
+    }
+    Process {
+        id: idleSet
+        onExited: { if (!idleCheck.running) idleCheck.running = true }
+    }
+    function setAwake(on) {
+        page.keepAwake = on
+        idleSet.command = ["sh", "-c", on ? "pkill -x hypridle >/dev/null 2>&1 || true" : "pgrep -x hypridle >/dev/null || setsid -f hypridle >/dev/null 2>&1"]
+        idleSet.running = true
+    }
+
+    Process {
         id: tp
         command: ["sh", "-c", "sensors 2>/dev/null | grep -m1 'Package id 0' | grep -o '+[0-9.]*' | head -1 | tr -d +"]
         stdout: SplitParser { onRead: data => page.temp = data.trim() }
     }
-    Timer { interval: 3000; running: page.visible; repeat: true; triggeredOnStart: true; onTriggered: { if (!tp.running) tp.running = true } }
+    Timer { interval: 3000; running: page.visible; repeat: true; triggeredOnStart: true; onTriggered: { if (!tp.running) tp.running = true; if (!idleCheck.running) idleCheck.running = true } }
 
     PageTitle { title: "Recording"; note: "Gameplay - phone view for your videos" }
 
@@ -132,6 +148,12 @@ ColumnLayout {
         Choice { label: "SMALL"; on: page.camw === 208; onClicked: page.setCam(208) }
         Choice { label: "MEDIUM"; on: page.camw === 288; onClicked: page.setCam(288) }
         Choice { label: "LARGE"; on: page.camw === 352; onClicked: page.setCam(352) }
+    }
+    RowLayout {
+        spacing: 8
+        Text { text: "KEEP SCREEN ON"; Layout.preferredWidth: 130; color: Colors.fg; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 }
+        Choice { label: "ON"; on: page.keepAwake; onClicked: { page.setAwake(true); page.message = "SCREEN WILL STAY ON (AUTO-LOCK PAUSED)" } }
+        Choice { label: "OFF"; on: !page.keepAwake; onClicked: { page.setAwake(false); page.message = "AUTO-LOCK RESTORED" } }
     }
 
     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Qt.alpha(Colors.accent, 0.3) }
